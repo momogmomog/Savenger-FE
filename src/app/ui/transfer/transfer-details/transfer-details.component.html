@@ -1,0 +1,151 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="navigateAway.emit()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Transfer Details</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="presentActionSheet()">
+        <ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-card class="overview-card">
+    <ion-card-header>
+      <div class="overview-header-top">
+        <div>
+          <ion-card-subtitle>Transfer • #{{ transfer().id }}</ion-card-subtitle>
+          <ion-card-title>{{ sourceBudgetName() }} sends to {{ receiverBudgetName() }}</ion-card-title>
+        </div>
+        <ion-badge [color]="TransactionUtils.getStatusColor(isActive())">
+          <ion-icon
+            [name]="isActive() ? 'swap-horizontal-outline' : 'remove-circle-outline'"
+            style="vertical-align: middle; margin-right: 4px;">
+          </ion-icon>
+          {{ TransactionUtils.getStatusLabel(isActive()) }}
+        </ion-badge>
+      </div>
+    </ion-card-header>
+
+    <ion-card-content>
+      @if (transferTransaction(); as tx) {
+        <div class="hero-balance-section">
+          <span class="hero-caption">Transfer Transaction #{{ tx.transferTransactionId }}</span>
+          <div class="hero-amount" [ngClass]="heroColorClass()">
+            {{ tx.sourceTransaction.amount | currency }}
+          </div>
+          <div class="hero-dates">
+            <span>
+              <ion-icon name="calendar-outline"></ion-icon>
+              Transferred {{ tx.sourceTransaction.dateCreated | date: 'mediumDate' }}
+            </span>
+          </div>
+        </div>
+      }
+
+      <div class="summary-section" [style.margin-top]="transferTransaction() ? '12px' : '0'" [style.padding-top]="transferTransaction() ? '12px' : '4px'" [style.border-top]="transferTransaction() ? null : 'none'">
+        <div class="summary-box">
+          <span class="summary-label">Source (Sender)</span>
+          <strong class="summary-value text-expense">{{ sourceBudgetName() }}</strong>
+          @if (sourceStats(); as sStats) {
+            <span class="summary-sub">
+              Balance: {{ sStats.realBalance | currency }} • {{ TransactionUtils.getStatusLabel(sStats.budget.active) }}
+            </span>
+          } @else if (sourceBudgetFallback()) {
+            <span class="summary-sub">
+              Balance: {{ sourceBudgetFallback()!.balance | currency }} • {{ TransactionUtils.getStatusLabel(sourceBudgetFallback()!.active) }}
+            </span>
+          } @else {
+            <span class="summary-sub">Budget #{{ transfer().sourceBudgetId }}</span>
+          }
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-box ion-text-end">
+          <span class="summary-label">Receiver</span>
+          <strong class="summary-value text-income">{{ receiverBudgetName() }}</strong>
+          @if (receiverStats(); as rStats) {
+            <span class="summary-sub">
+              Balance: {{ rStats.realBalance | currency }} • {{ TransactionUtils.getStatusLabel(rStats.budget.active) }}
+            </span>
+          } @else if (transfer().receiverBudget) {
+            <span class="summary-sub">
+              Balance: {{ transfer().receiverBudget.balance | currency }} • {{ TransactionUtils.getStatusLabel(transfer().receiverBudget.active) }}
+            </span>
+          } @else {
+            <span class="summary-sub">Budget #{{ transfer().receiverBudgetId }}</span>
+          }
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="action-buttons-row ion-padding-horizontal ion-margin-bottom">
+    @if (isActive()) {
+      <ion-button
+        expand="block"
+        shape="round"
+        color="primary"
+        (click)="sendFundsTriggered.emit()">
+        <ion-icon slot="start" name="swap-horizontal-outline"></ion-icon>
+        Send Funds
+      </ion-button>
+    }
+
+    @if (canRevertTransferTransaction()) {
+      <ion-button
+        expand="block"
+        shape="round"
+        fill="outline"
+        color="danger"
+        (click)="revertTransactionTriggered.emit()">
+        <ion-icon slot="start" name="trash-outline"></ion-icon>
+        Revert Transfer Transaction
+      </ion-button>
+    } @else if (isActive()) {
+      <ion-button
+        expand="block"
+        shape="round"
+        fill="outline"
+        color="danger"
+        (click)="archiveTriggered.emit()">
+        <ion-icon slot="start" name="remove-circle-outline"></ion-icon>
+        Hide Transfer
+      </ion-button>
+    }
+  </div>
+
+  <div class="ion-padding-horizontal ion-padding-top">
+    <div class="section-header" style="margin-bottom: 6px;">
+      <span class="section-title">Transaction Perspective</span>
+    </div>
+    <ion-segment
+      [value]="selectedTransactionsBudgetId()"
+      (ionChange)="onBudgetSegmentChange($event)"
+      mode="ios"
+      class="compact-segment">
+      <ion-segment-button [value]="transfer().sourceBudgetId">
+        <ion-label>Source: {{ sourceBudgetName() }}</ion-label>
+      </ion-segment-button>
+      <ion-segment-button [value]="transfer().receiverBudgetId">
+        <ion-label>Receiver: {{ receiverBudgetName() }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  @if (selectedTransactionsBudgetId() > 0) {
+    <app-executed-transactions
+      [budgetId]="selectedTransactionsBudgetId()"
+      [transferId]="transfer().id"
+      [reloadTrigger]="transactionsReloadTrigger()"
+      sectionTitle="Historical Transfer Transactions"
+      (transactionsUpdated)="transactionsUpdated.emit()">
+    </app-executed-transactions>
+  }
+</ion-content>

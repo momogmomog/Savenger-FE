@@ -13,6 +13,8 @@ export interface TransactionQuery {
   recurringTransactionId: number | null;
   prepaymentId: number | null;
   debtId: number | null;
+  transferTransactionId: number | null;
+  transferId: number | null;
   categoryIds: number[];
   userIds: number[];
   noDebtTransactions: boolean | null;
@@ -29,6 +31,8 @@ export class TransactionQueryImpl implements TransactionQuery {
   recurringTransactionId: number | null = null;
   prepaymentId: number | null = null;
   debtId: number | null = null;
+  transferTransactionId: number | null = null;
+  transferId: number | null = null;
   categoryIds: number[] = [];
   noDebtTransactions: boolean | null = null;
   tagIds: number[] = [];

@@ -5,6 +5,7 @@ import { ShellType } from './shells/modal-shell.types';
 import { Prepayment } from '../../api/prepayment/prepayment';
 import { Debt } from '../../api/debt/debt';
 import { Budget } from '../../api/budget/budget';
+import { Transfer, TransferFull } from '../../api/transfer/transfer';
 
 @Injectable({ providedIn: 'root' })
 export class ModalPresetsService {
@@ -133,6 +134,30 @@ export class ModalPresetsService {
     );
 
     return resp.result || null;
+  }
+
+  public async openTransferDetails(
+    transferTransactionId?: number,
+    perspectiveBudgetId?: number,
+    initialTransfer?: Transfer | TransferFull,
+  ): Promise<boolean> {
+    const { TransferDetailsModal, TransferDetailsModalPayload } = await import(
+      '../../ui/transfer/transfer-details-modal/transfer-details.modal'
+    );
+
+    const resp = await this.modalService.openAndWait(
+      TransferDetailsModal,
+      new TransferDetailsModalPayload(
+        transferTransactionId,
+        perspectiveBudgetId,
+        initialTransfer,
+      ),
+      {
+        shellType: ShellType.BLANK,
+      },
+    );
+
+    return Boolean(resp.result);
   }
 
   public async openTransactionDetails(

@@ -58,6 +58,14 @@
           <span>{{ debtLabel() }}</span>
         </span>
       }
+      @if (isTransfer()) {
+        <span
+          class="transaction-indicator-pill transfer clickable"
+          (click)="transferClicked.emit(transaction().transferTransactionId!)">
+          <ion-icon name="swap-horizontal-outline"></ion-icon>
+          <span>Transfer</span>
+        </span>
+      }
     </div>
   </div>
 
@@ -137,6 +145,23 @@
           <ion-label>
             <h3>{{ debtLabel() }}</h3>
             <p>Linked to debt #{{ transaction().debtId }} • Tap to view details</p>
+          </ion-label>
+        </ion-item>
+      }
+
+      @if (isTransfer()) {
+        <ion-item
+          [button]="true"
+          [detail]="true"
+          (click)="transferClicked.emit(transaction().transferTransactionId!)">
+          <ion-icon
+            slot="start"
+            name="swap-horizontal-outline"
+            class="text-transfer"
+          ></ion-icon>
+          <ion-label>
+            <h3>Transfer</h3>
+            <p>Linked to transfer #{{ transaction().transferTransactionId }} • Tap to view details</p>
           </ion-label>
         </ion-item>
       }

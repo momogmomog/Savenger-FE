@@ -9,4 +9,5 @@ export interface TransactionBasicDto {
   recurringTransactionId?: number;
   prepaymentId?: number;
   debtId?: number;
+  transferTransactionId?: number;
 }

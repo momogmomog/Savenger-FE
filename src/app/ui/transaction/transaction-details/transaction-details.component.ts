@@ -79,6 +79,7 @@ export class TransactionDetailsComponent {
   prepaymentClicked = output<number>();
   recurringTransactionClicked = output<number>();
   debtClicked = output<number>();
+  transferClicked = output<number>();
 
   isRecurring = computed(
     () => !ObjectUtils.isNil(this.transaction().recurringTransactionId),
@@ -89,6 +90,10 @@ export class TransactionDetailsComponent {
   );
 
   isDebt = computed(() => !ObjectUtils.isNil(this.transaction().debtId));
+
+  isTransfer = computed(
+    () => !ObjectUtils.isNil(this.transaction().transferTransactionId),
+  );
 
   debtLabel = computed(() =>
     TransactionUtils.getDebtLabel(this.transaction().type),

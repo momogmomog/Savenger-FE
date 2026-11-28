@@ -19,6 +19,7 @@ import {
   RefresherCustomEvent,
 } from '@ionic/angular/standalone';
 import { ModalService } from '../../../shared/modal/modal.service';
+import { ModalPresetsService } from '../../../shared/modal/modal-presets.service';
 import { TransferCardComponent } from '../transfer-card/transfer-card.component';
 import { addIcons } from 'ionicons';
 import { add, close } from 'ionicons/icons';
@@ -55,6 +56,7 @@ export class TransfersModal extends ModalContentBaseComponent<
   constructor(
     private transferService: TransferService,
     private modalService: ModalService,
+    private modalPresetsService: ModalPresetsService,
   ) {
     super();
     addIcons({ add, close });
@@ -91,8 +93,8 @@ export class TransfersModal extends ModalContentBaseComponent<
     await this.pagination.handleRefresh(event, () => this.onFilterChange());
   }
 
-  onTransferClick(transfer: Transfer): void {
-    console.log('Transfer card clicked:', transfer);
+  async onTransferClick(transfer: Transfer): Promise<void> {
+    await this.onViewDetails(transfer);
   }
 
   async onCreateTransfer(): Promise<void> {
@@ -142,8 +144,19 @@ export class TransfersModal extends ModalContentBaseComponent<
     });
   }
 
-  onViewDetails(transfer: Transfer): void {
-    console.log(transfer);
-    alert('To be implemented');
+  async onViewDetails(transfer: Transfer): Promise<void> {
+    const updated = await this.modalPresetsService.openTransferDetails(
+      undefined,
+      this.payload().budget.id,
+      {
+        ...transfer,
+        sourceBudget: this.payload().budget,
+      },
+    );
+
+    if (updated) {
+      this.setDismissalData(true);
+      await this.onFilterChange();
+    }
   }
 }

@@ -71,6 +71,7 @@ export class ExecutedTransactionsComponent {
   recurringTransactionId = input<number | null>(null);
   prepaymentId = input<number | null>(null);
   debtId = input<number | null>(null);
+  transferId = input<number | null>(null);
   reloadTrigger = input<unknown>(null);
   sectionTitle = input<string>('Executed Transactions');
 
@@ -99,11 +100,15 @@ export class ExecutedTransactionsComponent {
       const rTxId = this.recurringTransactionId();
       const prepId = this.prepaymentId();
       const dId = this.debtId();
+      const tId = this.transferId();
       const revFilter = this.revisedFilter();
       this.reloadTrigger();
 
-      if (bId >= 0 && (rTxId !== null || prepId !== null || dId !== null)) {
-        this.syncQuery(bId, rTxId, prepId, dId, revFilter);
+      if (
+        bId >= 0 &&
+        (rTxId !== null || prepId !== null || dId !== null || tId !== null)
+      ) {
+        this.syncQuery(bId, rTxId, prepId, dId, tId, revFilter);
         void this.reloadTransactions();
       }
     });
@@ -114,12 +119,14 @@ export class ExecutedTransactionsComponent {
     recurringTransactionId: number | null,
     prepaymentId: number | null,
     debtId: number | null,
+    transferId: number | null,
     revFilter: ExecutedTransactionsRevisedFilter,
   ): void {
     this.query.budgetId = budgetId;
     this.query.recurringTransactionId = recurringTransactionId;
     this.query.prepaymentId = prepaymentId;
     this.query.debtId = debtId;
+    this.query.transferId = transferId;
 
     if (revFilter === ExecutedTransactionsRevisedFilter.UNREVISED) {
       this.query.revised = false;

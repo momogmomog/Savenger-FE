@@ -35,6 +35,7 @@ export class TransactionDetailsModalPayload {
         (prepaymentClicked)="onOpenPrepayment($event)"
         (recurringTransactionClicked)="onOpenRecurringTransaction($event)"
         (debtClicked)="onOpenDebt($event)"
+        (transferClicked)="onOpenTransfer($event)"
       ></app-transaction-details>
     }
   `,
@@ -137,6 +138,18 @@ export class TransactionDetailsModal
     );
 
     if (!ObjectUtils.isNil(updatedDebt)) {
+      this.setDismissalData(true);
+      await this.loadTransaction();
+    }
+  }
+
+  async onOpenTransfer(transferTransactionId: number): Promise<void> {
+    const updated = await this.modalPresetsService.openTransferDetails(
+      transferTransactionId,
+      this.payload().budget.id,
+    );
+
+    if (updated) {
       this.setDismissalData(true);
       await this.loadTransaction();
     }

@@ -85,6 +85,13 @@ export type TransactionCardItem = TransactionBasicDto & Partial<Transaction>;
               </span>
             }
 
+            @if (isTransfer()) {
+              <span class="transaction-indicator-pill transfer">
+                <ion-icon name="swap-horizontal-outline"></ion-icon>
+                <span>Transfer</span>
+              </span>
+            }
+
             @if (transaction().tags; as tags) {
               @for (tag of tags; track tag.id) {
                 <span class="transaction-tag-pill">{{ tag.tagName }}</span>
@@ -136,6 +143,10 @@ export class TransactionCardComponent<
 
   isDebt = computed(() => !ObjectUtils.isNil(this.transaction().debtId));
 
+  isTransfer = computed(
+    () => !ObjectUtils.isNil(this.transaction().transferTransactionId),
+  );
+
   debtLabel = computed(() =>
     TransactionUtils.getDebtLabel(this.transaction().type),
   );
@@ -148,6 +159,9 @@ export class TransactionCardComponent<
     if (this.isDebt()) {
       return this.debtLabel();
     }
+    if (this.isTransfer()) {
+      return 'Transfer';
+    }
     return this.transaction().type;
   });
 
@@ -157,6 +171,7 @@ export class TransactionCardComponent<
       this.isRecurring() ||
       this.isPrepayment() ||
       this.isDebt() ||
+      this.isTransfer() ||
       (tags !== undefined && tags.length > 0)
     );
   });

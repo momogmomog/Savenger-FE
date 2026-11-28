@@ -25,6 +25,10 @@
   color: var(--color-prepayment, var(--ion-color-secondary));
 }
 
+.text-transfer {
+  color: var(--color-transfer, var(--ion-color-secondary));
+}
+
 .text-debt {
   color: var(--color-debt, var(--ion-color-warning));
 
@@ -124,6 +128,11 @@ ion-progress-bar {
   &.prepayment {
     background: rgba(var(--color-prepayment-rgb), 0.14);
     color: var(--color-prepayment);
+  }
+
+  &.transfer {
+    background: rgba(var(--color-transfer-rgb), 0.14);
+    color: var(--color-transfer);
   }
 
   &.debt {

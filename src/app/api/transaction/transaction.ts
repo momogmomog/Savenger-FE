@@ -15,6 +15,7 @@ export interface Transaction extends TransactionBasicDto {
   prepaymentId: number;
   userId: number;
   debtId?: number;
+  transferTransactionId?: number;
   categoryId: number;
   budgetId: number;
   tags: Tag[];
