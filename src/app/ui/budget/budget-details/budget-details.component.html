@@ -145,6 +145,13 @@
     (updateTriggered)="refreshRequested.emit()">
   </app-list-debts>
 
+  <!-- Prepayments Section -->
+  <app-list-prepayments
+    [budgetId]="stats().budget.id"
+    [embedded]="true"
+    (updateTriggered)="refreshRequested.emit()">
+  </app-list-prepayments>
+
   <!-- Categories, Tags, & Participants Segment -->
   <div class="ion-padding-horizontal ion-padding-top">
     <ion-segment

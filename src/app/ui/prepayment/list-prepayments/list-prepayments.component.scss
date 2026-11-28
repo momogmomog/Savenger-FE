@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .status-segment {
+    flex: 1;
+  }
+
+  .filter-btn {
+    --padding-start: 8px;
+    --padding-end: 8px;
+    height: 36px;
+  }
+}
+
+.prepayments-list {
+  padding: 4px 0;
+  background: transparent;
+}
+
+.empty-prepayments-state {
+  padding: 16px;
+}

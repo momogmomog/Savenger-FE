@@ -6,6 +6,7 @@ import {
   OnInit,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import {
   CommonModule,
@@ -46,6 +47,7 @@ import {
   createOutline,
   ellipsisVertical,
   folderOpenOutline,
+  layersOutline,
   pencilOutline,
   peopleOutline,
   personAddOutline,
@@ -72,6 +74,7 @@ import {
   CreateDebtModalPayload,
 } from '../../debt/create-debt-modal/create-debt.modal';
 import { ListDebtsComponent } from '../../debt/list-debts/list-debts.component';
+import { ListPrepaymentsComponent } from '../../prepayment/list-prepayments/list-prepayments.component';
 import { ObjectUtils } from '../../../shared/util/object-utils';
 import { RRuleUtils } from '../../../shared/util/rrule-utils';
 
@@ -111,6 +114,7 @@ export enum BudgetDetailsSectionTab {
     IonSegment,
     IonSegmentButton,
     ListDebtsComponent,
+    ListPrepaymentsComponent,
   ],
   templateUrl: './budget-details.component.html',
   styleUrls: ['./budget-details.component.scss'],
@@ -133,6 +137,7 @@ export class BudgetDetailsPage implements OnInit {
     BudgetDetailsSectionTab.CATEGORIES,
   );
   debtUpdateTrigger = signal<number | null>(null);
+  private listPrepayments = viewChild(ListPrepaymentsComponent);
 
   navigateAway = output<void>();
   editTriggered = output<void>();
@@ -176,6 +181,7 @@ export class BudgetDetailsPage implements OnInit {
       trashOutline,
       personAddOutline,
       folderOpenOutline,
+      layersOutline,
       pricetagsOutline,
       swapHorizontalOutline,
       addCircleOutline,
@@ -294,6 +300,13 @@ export class BudgetDetailsPage implements OnInit {
           icon: 'swap-horizontal-outline',
           handler: (): void => {
             void this.openBorrowFundsModal();
+          },
+        },
+        {
+          text: 'New Prepayment',
+          icon: 'layers-outline',
+          handler: (): void => {
+            void this.listPrepayments()?.onCreatePrepayment();
           },
         },
         {

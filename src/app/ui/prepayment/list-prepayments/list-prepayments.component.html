@@ -1,0 +1,130 @@
+@if (embedded()) {
+  <div class="section-header ion-padding-horizontal ion-padding-top">
+    <div class="section-title-group">
+      <span class="section-title">Prepayments</span>
+      <ion-badge color="medium" class="count-badge">{{ totalCount() }}</ion-badge>
+    </div>
+    <ion-button
+      fill="clear"
+      size="small"
+      color="primary"
+      (click)="onCreatePrepayment()">
+      <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+      New Prepayment
+    </ion-button>
+  </div>
+}
+
+<div
+  class="top-controls ion-padding-horizontal"
+  [class.ion-padding-top]="!embedded()">
+  <ion-segment
+    [value]="selectedTab()"
+    (ionChange)="onTabChange($event)"
+    mode="ios"
+    class="status-segment"
+    [class.compact-segment]="embedded()">
+    <ion-segment-button value="ACTIVE">
+      <ion-label>Active</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="COMPLETED">
+      <ion-label>Completed</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="ALL">
+      <ion-label>All</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <ion-button
+    fill="clear"
+    size="small"
+    class="filter-btn"
+    [color]="isFiltering() ? 'primary' : 'medium'"
+    (click)="presentFilterModal()">
+    <ion-icon slot="icon-only" [name]="TransactionUtils.getFilterIcon(isFiltering())"></ion-icon>
+  </ion-button>
+</div>
+
+@if (!embedded() && prepaymentsList().length > 0) {
+  <div class="section-header ion-padding-horizontal ion-padding-top">
+    <ion-text color="medium">
+      <small class="section-title">Prepayments</small>
+    </ion-text>
+    <ion-text color="medium">
+      <small>{{ totalCount() }} total</small>
+    </ion-text>
+  </div>
+}
+
+@if (embedded()) {
+  <ion-card class="section-list-card">
+    @if (prepaymentsList().length > 0) {
+      <ion-list lines="full" class="prepayments-list">
+        @for (item of prepaymentsList(); track item.id) {
+          <app-prepayment-card
+            [prepayment]="item"
+            (onClick)="onPrepaymentClick($event)">
+          </app-prepayment-card>
+        }
+      </ion-list>
+
+      @if (hasNextPage()) {
+        <div class="load-more-container">
+          <ion-button
+            fill="clear"
+            size="small"
+            expand="block"
+            [disabled]="isLoading()"
+            (click)="loadMore()">
+            @if (isLoading()) {
+              <ion-spinner name="dots"></ion-spinner>
+            } @else {
+              <span>Load More</span>
+              <ion-icon slot="end" name="chevron-down-outline"></ion-icon>
+            }
+          </ion-button>
+        </div>
+      }
+    } @else if (isLoading()) {
+      <ion-card-content class="ion-text-center">
+        <ion-spinner name="crescent"></ion-spinner>
+      </ion-card-content>
+    } @else {
+      <ion-card-content class="empty-prepayments-state ion-text-center">
+        <p class="ion-no-margin text-medium">
+          No prepayments found.
+        </p>
+      </ion-card-content>
+    }
+  </ion-card>
+} @else {
+  @if (prepaymentsList().length > 0) {
+    <ion-card class="section-list-card">
+      <ion-list lines="full" class="ion-no-padding">
+        @for (item of prepaymentsList(); track item.id) {
+          <app-prepayment-card
+            [prepayment]="item"
+            (onClick)="onPrepaymentClick($event)">
+          </app-prepayment-card>
+        }
+      </ion-list>
+    </ion-card>
+  } @else if (isLoading()) {
+    <div class="ion-padding ion-text-center">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  } @else {
+    <div class="empty-list-placeholder ion-margin-top">
+      <ion-icon name="layers-outline" class="empty-list-icon"></ion-icon>
+      <p>No prepayments found.</p>
+      <ion-button
+        fill="outline"
+        shape="round"
+        size="small"
+        (click)="onCreatePrepayment()">
+        <ion-icon slot="start" name="add"></ion-icon>
+        New Prepayment
+      </ion-button>
+    </div>
+  }
+}
