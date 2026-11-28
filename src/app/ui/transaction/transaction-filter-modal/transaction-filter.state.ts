@@ -52,6 +52,7 @@ export class TransactionFilterState {
   public toModalPayload(
     budgetId: number,
     query: TransactionQuery,
+    hideRevisedFilter = false,
   ): TransactionFilterModalPayload {
     return new TransactionFilterModalPayload(
       budgetId,
@@ -59,6 +60,7 @@ export class TransactionFilterState {
       this.activeTags(),
       this.activeCategories(),
       this.activeUsers(),
+      hideRevisedFilter,
     );
   }
 }

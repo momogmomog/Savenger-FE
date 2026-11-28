@@ -5,7 +5,9 @@ import { ShellType } from './shells/modal-shell.types';
 import { Prepayment } from '../../api/prepayment/prepayment';
 import { Debt } from '../../api/debt/debt';
 import { Budget } from '../../api/budget/budget';
+import { BudgetStatistics } from '../../api/budget/budget.statistics';
 import { Transfer, TransferFull } from '../../api/transfer/transfer';
+import { Revision } from '../../api/revision/revision';
 
 @Injectable({ providedIn: 'root' })
 export class ModalPresetsService {
@@ -173,5 +175,80 @@ export class ModalPresetsService {
       TransactionDetailsModal,
       new TransactionDetailsModalPayload(transactionId, budget),
     );
+  }
+
+  public async openListDebts(
+    budgetId: number,
+    debtReceivedAmount: number | null = null,
+    debtLendedAmount: number | null = null,
+  ): Promise<ModalResponse<boolean>> {
+    const { ListDebtsModal, ListDebtsModalPayload } = await import(
+      '../../ui/debt/list-debts/list-debts.modal'
+    );
+
+    return await this.modalService.openAndWait(
+      ListDebtsModal,
+      new ListDebtsModalPayload(budgetId, debtReceivedAmount, debtLendedAmount),
+      {
+        shellType: ShellType.HEADER,
+        title: 'Debts',
+      },
+    );
+  }
+
+  public async openUnrevisedTransactions(
+    budgetId: number,
+    sectionTitle = 'Unrevised Transactions',
+  ): Promise<ModalResponse<boolean>> {
+    const { RevisionTransactionsModal, RevisionTransactionsModalPayload } =
+      await import(
+        '../../ui/revision/revision-transactions-modal/revision-transactions.modal'
+      );
+
+    return await this.modalService.openAndWait(
+      RevisionTransactionsModal,
+      new RevisionTransactionsModalPayload(budgetId, sectionTitle),
+      {
+        shellType: ShellType.HEADER,
+        title: 'Unrevised Transactions',
+      },
+    );
+  }
+
+  public async openRevisionDetails(
+    revisionId: number,
+    budget: Budget,
+    initialRevision?: Revision,
+  ): Promise<void> {
+    const { RevisionDetailsModal, RevisionDetailsModalPayload } = await import(
+      '../../ui/revision/revision-details-modal/revision-details.modal'
+    );
+
+    await this.modalService.openAndWait(
+      RevisionDetailsModal,
+      new RevisionDetailsModalPayload(revisionId, budget, initialRevision),
+      {
+        shellType: ShellType.BLANK,
+      },
+    );
+  }
+
+  public async openPerformRevision(
+    budgetId: number,
+    initialStats?: BudgetStatistics,
+  ): Promise<Revision | null> {
+    const { PerformRevisionModal, PerformRevisionModalPayload } = await import(
+      '../../ui/revision/perform-revision-modal/perform-revision.modal'
+    );
+
+    const resp = await this.modalService.openAndWait(
+      PerformRevisionModal,
+      new PerformRevisionModalPayload(budgetId, initialStats),
+      {
+        shellType: ShellType.BLANK,
+      },
+    );
+
+    return resp.result || null;
   }
 }

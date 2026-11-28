@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -20,7 +21,11 @@ import {
   IonText,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { chevronDownOutline, receiptOutline } from 'ionicons/icons';
+import {
+  chevronDownOutline,
+  closeCircleOutline,
+  receiptOutline,
+} from 'ionicons/icons';
 import { Transaction } from '../../../api/transaction/transaction';
 import { TransactionService } from '../../../api/transaction/transaction.service';
 import {
@@ -31,7 +36,13 @@ import { PaginatedListState } from '../../../shared/util/paginated-list.state';
 import { TransactionCardComponent } from '../transaction-card/transaction-card.component';
 import { BudgetSliderService } from '../../budget/budget-slider/budget-slider.service';
 import { ModalPresetsService } from '../../../shared/modal/modal-presets.service';
+import { ModalService } from '../../../shared/modal/modal.service';
+import { ShellType } from '../../../shared/modal/shells/modal-shell.types';
 import { Budget } from '../../../api/budget/budget';
+import { TransactionUtils } from '../../../shared/util/transaction-utils';
+import { TransactionFilterModalComponent } from '../transaction-filter-modal/transaction-filter-modal.component';
+import { TransactionFilterModalResult } from '../transaction-filter-modal/transaction-filter-modal.payload';
+import { TransactionFilterState } from '../transaction-filter-modal/transaction-filter.state';
 
 export enum ExecutedTransactionsRevisedFilter {
   ALL = 'ALL',
@@ -62,26 +73,42 @@ export enum ExecutedTransactionsRevisedFilter {
 export class ExecutedTransactionsComponent {
   readonly ExecutedTransactionsRevisedFilter =
     ExecutedTransactionsRevisedFilter;
+  protected readonly TransactionUtils = TransactionUtils;
 
   private transactionService = inject(TransactionService);
   protected budgetSliderService = inject(BudgetSliderService);
   private modalPresetsService = inject(ModalPresetsService);
+  private modalService = inject(ModalService);
 
   budgetId = input.required<number>();
   recurringTransactionId = input<number | null>(null);
   prepaymentId = input<number | null>(null);
   debtId = input<number | null>(null);
   transferId = input<number | null>(null);
+  revisionId = input<number | null>(null);
+  unrevisedOnly = input<boolean>(false);
+  enableSearchFilter = input<boolean>(false);
+  hideRevisedSegment = input<boolean>(false);
   reloadTrigger = input<unknown>(null);
   sectionTitle = input<string>('Executed Transactions');
 
   transactionsUpdated = output<void>();
+
+  showRevisedSegment = computed(
+    () =>
+      !this.hideRevisedSegment() &&
+      this.revisionId() === null &&
+      !this.unrevisedOnly(),
+  );
 
   revisedFilter = signal<ExecutedTransactionsRevisedFilter>(
     ExecutedTransactionsRevisedFilter.ALL,
   );
   isLoading = signal<boolean>(false);
   totalCount = signal<number>(0);
+
+  filterState = new TransactionFilterState();
+  isFiltering = this.filterState.isFiltering;
 
   pagination = new PaginatedListState<Transaction>();
   transactionsList = this.pagination.items;
@@ -93,6 +120,7 @@ export class ExecutedTransactionsComponent {
     addIcons({
       receiptOutline,
       chevronDownOutline,
+      closeCircleOutline,
     });
 
     effect(() => {
@@ -101,14 +129,30 @@ export class ExecutedTransactionsComponent {
       const prepId = this.prepaymentId();
       const dId = this.debtId();
       const tId = this.transferId();
+      const revId = this.revisionId();
+      const unrevised = this.unrevisedOnly();
       const revFilter = this.revisedFilter();
       this.reloadTrigger();
 
       if (
         bId >= 0 &&
-        (rTxId !== null || prepId !== null || dId !== null || tId !== null)
+        (rTxId !== null ||
+          prepId !== null ||
+          dId !== null ||
+          tId !== null ||
+          revId !== null ||
+          unrevised)
       ) {
-        this.syncQuery(bId, rTxId, prepId, dId, tId, revFilter);
+        this.syncQuery(
+          bId,
+          rTxId,
+          prepId,
+          dId,
+          tId,
+          revId,
+          unrevised,
+          revFilter,
+        );
         void this.reloadTransactions();
       }
     });
@@ -120,6 +164,8 @@ export class ExecutedTransactionsComponent {
     prepaymentId: number | null,
     debtId: number | null,
     transferId: number | null,
+    revisionId: number | null,
+    unrevisedOnly: boolean,
     revFilter: ExecutedTransactionsRevisedFilter,
   ): void {
     this.query.budgetId = budgetId;
@@ -127,8 +173,13 @@ export class ExecutedTransactionsComponent {
     this.query.prepaymentId = prepaymentId;
     this.query.debtId = debtId;
     this.query.transferId = transferId;
+    this.query.revisionId = revisionId;
 
-    if (revFilter === ExecutedTransactionsRevisedFilter.UNREVISED) {
+    if (revisionId !== null) {
+      this.query.revised = true;
+    } else if (unrevisedOnly) {
+      this.query.revised = false;
+    } else if (revFilter === ExecutedTransactionsRevisedFilter.UNREVISED) {
       this.query.revised = false;
     } else if (revFilter === ExecutedTransactionsRevisedFilter.REVISED) {
       this.query.revised = true;
@@ -172,6 +223,41 @@ export class ExecutedTransactionsComponent {
     if (val) {
       this.revisedFilter.set(val);
     }
+  }
+
+  async presentFilterOptions(): Promise<void> {
+    const hideRevised = !this.showRevisedSegment();
+    const resp = await this.modalService.openAndWait(
+      TransactionFilterModalComponent,
+      this.filterState.toModalPayload(this.budgetId(), this.query, hideRevised),
+      {
+        shellType: ShellType.HEADER,
+        title: 'Filter Transactions',
+      },
+    );
+
+    resp.ifConfirmed((result: TransactionFilterModalResult) => {
+      this.filterState.applyFilterResult(this.query, result);
+      if (this.revisionId() !== null) {
+        this.query.revised = true;
+      } else if (this.unrevisedOnly()) {
+        this.query.revised = false;
+      }
+      void this.reloadTransactions();
+    });
+  }
+
+  clearSearchFilters(): void {
+    this.filterState.clear();
+    const fresh = new TransactionSearchQueryImpl(this.budgetId());
+    this.query.type = fresh.type;
+    this.query.amount = fresh.amount;
+    this.query.dateCreated = fresh.dateCreated;
+    this.query.comment = fresh.comment;
+    this.query.categoryIds = [];
+    this.query.tagIds = [];
+    this.query.userIds = [];
+    void this.reloadTransactions();
   }
 
   private resolveBudget(): Budget {

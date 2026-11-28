@@ -6,25 +6,51 @@
       </ion-text>
       <ion-badge color="medium" class="count-badge">{{ totalCount() }}</ion-badge>
     </div>
+
+    @if (enableSearchFilter()) {
+      <div class="filter-actions">
+        @if (isFiltering()) {
+          <ion-button
+            fill="clear"
+            size="small"
+            color="medium"
+            (click)="clearSearchFilters()">
+            <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+          </ion-button>
+        }
+        <ion-button
+          fill="clear"
+          size="small"
+          [color]="isFiltering() ? 'primary' : 'medium'"
+          (click)="presentFilterOptions()">
+          <ion-icon
+            slot="icon-only"
+            [name]="TransactionUtils.getFilterIcon(isFiltering())">
+          </ion-icon>
+        </ion-button>
+      </div>
+    }
   </div>
 
-  <div class="revised-filter-bar ion-padding-horizontal">
-    <ion-segment
-      [value]="revisedFilter()"
-      (ionChange)="onRevisedSegmentChange($event)"
-      mode="ios"
-      class="compact-segment">
-      <ion-segment-button [value]="ExecutedTransactionsRevisedFilter.ALL">
-        All
-      </ion-segment-button>
-      <ion-segment-button [value]="ExecutedTransactionsRevisedFilter.UNREVISED">
-        Unrevised
-      </ion-segment-button>
-      <ion-segment-button [value]="ExecutedTransactionsRevisedFilter.REVISED">
-        Revised
-      </ion-segment-button>
-    </ion-segment>
-  </div>
+  @if (showRevisedSegment()) {
+    <div class="revised-filter-bar ion-padding-horizontal">
+      <ion-segment
+        [value]="revisedFilter()"
+        (ionChange)="onRevisedSegmentChange($event)"
+        mode="ios"
+        class="compact-segment">
+        <ion-segment-button [value]="ExecutedTransactionsRevisedFilter.ALL">
+          All
+        </ion-segment-button>
+        <ion-segment-button [value]="ExecutedTransactionsRevisedFilter.UNREVISED">
+          Unrevised
+        </ion-segment-button>
+        <ion-segment-button [value]="ExecutedTransactionsRevisedFilter.REVISED">
+          Revised
+        </ion-segment-button>
+      </ion-segment>
+    </div>
+  }
 
   <ion-card class="executed-transactions-card">
     @if (transactionsList().length > 0) {
@@ -63,9 +89,11 @@
       <ion-card-content class="empty-executed-state ion-text-center">
         <ion-icon name="receipt-outline" class="empty-icon"></ion-icon>
         <p class="ion-no-margin text-medium">
-          @if (revisedFilter() === ExecutedTransactionsRevisedFilter.REVISED) {
+          @if (isFiltering()) {
+            No transactions match the selected filters.
+          } @else if (revisionId() !== null || revisedFilter() === ExecutedTransactionsRevisedFilter.REVISED) {
             No revised transactions found.
-          } @else if (revisedFilter() === ExecutedTransactionsRevisedFilter.UNREVISED) {
+          } @else if (unrevisedOnly() || revisedFilter() === ExecutedTransactionsRevisedFilter.UNREVISED) {
             No unrevised transactions found.
           } @else {
             No executed transactions yet.

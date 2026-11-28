@@ -1,0 +1,30 @@
+<ion-card class="overview-card revision-chart-card">
+  <ion-card-header>
+    <ion-card-subtitle>Trends</ion-card-subtitle>
+    <ion-card-title>Revision Analytics</ion-card-title>
+  </ion-card-header>
+
+  <ion-card-content>
+    @if (isLoading()) {
+      <div class="chart-empty-state">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+    } @else if (hasData()) {
+      <div class="chart-container">
+        <canvas
+          baseChart
+          [data]="chartData()"
+          [type]="'line'"
+          [options]="chartOptions">
+        </canvas>
+      </div>
+    } @else {
+      <div class="chart-empty-state">
+        <ion-icon name="analytics-outline"></ion-icon>
+        <p class="ion-no-margin text-medium">
+          Complete a revision to see earnings, expenses, and balance trends.
+        </p>
+      </div>
+    }
+  </ion-card-content>
+</ion-card>

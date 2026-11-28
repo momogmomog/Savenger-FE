@@ -10,6 +10,7 @@ export class TransactionFilterModalPayload {
     public selectedTags: Tag[] = [],
     public selectedCategories: Category[] = [],
     public selectedUsers: OtherUser[] = [],
+    public hideRevisedFilter = false,
   ) {}
 }
 

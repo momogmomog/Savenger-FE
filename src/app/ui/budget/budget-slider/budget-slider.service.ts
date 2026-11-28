@@ -72,7 +72,16 @@ export class BudgetSliderService {
   public async refreshStatistic(budgetId: number): Promise<void> {
     const statisticResp = await this.budgetService.getStatistics(budgetId);
     if (statisticResp.isSuccess) {
-      this._currentStatistic.set(statisticResp.response);
+      const stats = statisticResp.response;
+      this._currentStatistic.set(stats);
+      if (stats.budget) {
+        if (this._currentBudget().id === stats.budget.id) {
+          this._currentBudget.set(stats.budget);
+        }
+        this._fetchedBudgets.update((list) =>
+          list.map((b) => (b.id === stats.budget.id ? stats.budget : b)),
+        );
+      }
     } else {
       console.error(statisticResp);
     }

@@ -43,7 +43,9 @@
       (selectedTagsChange)="activeTags = $event">
     </app-tag-multiselect-control>
 
-    <app-checkbox label="Revised" [formControlName]="'revised'"></app-checkbox>
+    @if (!payload().hideRevisedFilter) {
+      <app-checkbox label="Revised" [formControlName]="'revised'"></app-checkbox>
+    }
 
   </form>
 

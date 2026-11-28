@@ -1,0 +1,152 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Revisions</ion-title>
+    @if (hasActiveBudget()) {
+      <ion-buttons slot="end">
+        <ion-button (click)="onPerformRevision()" title="Perform Revision">
+          <ion-icon slot="icon-only" name="checkmark-done-outline"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="slider-container">
+    <app-budget-slider></app-budget-slider>
+  </div>
+
+  @if (hasActiveBudget()) {
+    <!-- Current Budget Revision Schedule & Action Card -->
+    <ion-card class="overview-card revision-schedule-card">
+      <ion-card-header>
+        <div class="overview-header-top">
+          <div>
+            <ion-card-subtitle>
+              <ion-icon name="repeat-outline" class="inline-meta-icon"></ion-icon>
+              {{ humanReadableRule() }}
+            </ion-card-subtitle>
+            <ion-card-title>Next Revision</ion-card-title>
+          </div>
+
+          <div class="schedule-badges">
+            @if (budget().autoRevise) {
+              <ion-badge color="warning">
+                <ion-icon name="alert-circle-outline" class="inline-meta-icon"></ion-icon>
+                Auto-Revise
+              </ion-badge>
+            }
+            @if (dueDateStatus(); as status) {
+              <ion-badge [color]="status.color">
+                {{ status.label }}
+              </ion-badge>
+            }
+          </div>
+        </div>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="next-date-block">
+          <div class="next-date-value">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <span>{{ budget().dueDate | date: 'mediumDate' }}</span>
+          </div>
+          <div class="period-started-label">
+            Period started {{ budget().dateStarted | date: 'mediumDate' }}
+          </div>
+        </div>
+
+        <div class="summary-section">
+          <div class="summary-box">
+            <span class="summary-label">Real Balance</span>
+            <strong
+              class="summary-value"
+              [ngClass]="stats().realBalance < 0 ? 'text-expense' : 'text-compensate'">
+              {{ stats().realBalance | currency }}
+            </strong>
+            <span class="summary-sub">Available cash</span>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-box">
+            <span class="summary-label">Balance</span>
+            <strong class="summary-value text-dark">
+              {{ stats().balance | currency }}
+            </strong>
+            <span class="summary-sub">Excl. debts/prepaid</span>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-box ion-text-end">
+            <span class="summary-label">Unrevised</span>
+            <strong class="summary-value text-income flow-line">
+              +{{ stats().earningsAmount | currency }}
+            </strong>
+            <span class="summary-sub text-expense flow-line">
+              -{{ stats().expensesAmount | currency }}
+            </span>
+          </div>
+        </div>
+
+        <ion-button
+          expand="block"
+          color="primary"
+          class="perform-revision-btn"
+          (click)="onPerformRevision()">
+          <ion-icon name="checkmark-done-outline" slot="start"></ion-icon>
+          Perform Revision
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Revision-Level Analytics Graph -->
+    <app-revision-analytics-chart
+      [revisions]="chartRevisions()"
+      [isLoading]="isLoadingChart()">
+    </app-revision-analytics-chart>
+
+    <!-- Historical Revisions Section -->
+    <div class="section-header ion-padding-horizontal ion-padding-top revisions-list-header">
+      <div class="section-title-group">
+        <ion-text color="medium">
+          <small class="section-title">Revision History</small>
+        </ion-text>
+        <ion-badge color="medium" class="count-badge">{{ totalCount() }}</ion-badge>
+      </div>
+    </div>
+
+    <ion-card class="section-list-card revisions-list-card">
+      @if (revisionsList().length > 0) {
+        <ion-list lines="full">
+          @for (revision of revisionsList(); track revision.id) {
+            <app-revision-card
+              [revision]="revision"
+              (onClick)="onRevisionClick($event)">
+            </app-revision-card>
+          }
+        </ion-list>
+      } @else if (isLoadingList()) {
+        <ion-card-content class="ion-text-center">
+          <ion-spinner name="crescent"></ion-spinner>
+        </ion-card-content>
+      } @else {
+        <ion-card-content class="empty-list-placeholder">
+          <ion-icon name="timer-outline" class="empty-list-icon"></ion-icon>
+          <p class="ion-no-margin">No historical revisions for this budget yet.</p>
+        </ion-card-content>
+      }
+    </ion-card>
+
+    <ion-infinite-scroll
+      [disabled]="!hasNextPage()"
+      (ionInfinite)="onIonInfinite($event)">
+      <ion-infinite-scroll-content loadingSpinner="bubbles"></ion-infinite-scroll-content>
+    </ion-infinite-scroll>
+  }
+</ion-content>

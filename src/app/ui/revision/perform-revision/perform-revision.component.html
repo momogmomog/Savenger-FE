@@ -1,0 +1,274 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="navigateAway.emit()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Perform Revision</ion-title>
+    <ion-buttons slot="end">
+      <ion-button [disabled]="isRefreshing()" (click)="refreshRequested.emit()">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Money Breakdown Card -->
+  <ion-card class="overview-card">
+    <ion-card-header>
+      <div class="overview-header-top">
+        <div>
+          <ion-card-subtitle>
+            {{ humanReadableRule() }} • {{ stats().budget.budgetName }}
+          </ion-card-subtitle>
+          <ion-card-title>Money Breakdown</ion-card-title>
+        </div>
+        @if (isRefreshing()) {
+          <ion-spinner name="crescent" class="header-spinner"></ion-spinner>
+        }
+      </div>
+      <div class="period-meta">
+        <ion-icon name="calendar-outline"></ion-icon>
+        <span>
+          {{ stats().budget.dateStarted | date: 'mediumDate' }} – {{ stats().budget.dueDate | date: 'mediumDate' }}
+        </span>
+      </div>
+    </ion-card-header>
+
+    <ion-card-content class="breakdown-card-content">
+      <ion-list lines="full" class="breakdown-list">
+        <!-- Starting Balance -->
+        <ion-item class="breakdown-item">
+          <ion-icon name="wallet-outline" slot="start" color="medium"></ion-icon>
+          <ion-label>
+            <h3>Starting Balance</h3>
+            <p>Balance from previous revision</p>
+          </ion-label>
+          <div slot="end" class="breakdown-amount text-dark">
+            {{ stats().budget.balance | currency }}
+          </div>
+        </ion-item>
+
+        <!-- Unrevised Transactions (clickable drill-down) -->
+        <ion-item
+          [button]="true"
+          [detail]="false"
+          class="breakdown-item clickable-row"
+          (click)="openUnrevisedTransactions()">
+          <ion-icon name="receipt-outline" slot="start" color="primary"></ion-icon>
+          <ion-label>
+            <h3>Unrevised Transactions</h3>
+            <p>Tap to review, edit, or delete</p>
+          </ion-label>
+          <div slot="end" class="breakdown-end-group">
+            <div class="stacked-amounts">
+              <span class="amount-line text-income">
+                +{{ stats().earningsAmount | currency }}
+              </span>
+              <span class="amount-line text-expense">
+                -{{ stats().expensesAmount | currency }}
+              </span>
+            </div>
+            <ion-icon name="chevron-forward-outline" class="row-chevron"></ion-icon>
+          </div>
+        </ion-item>
+
+        <!-- Budget Balance Subtotal -->
+        <ion-item class="breakdown-item subtotal-row">
+          <ion-label>
+            <h3>Budget Balance</h3>
+            <p>Excl. debts & prepayments</p>
+          </ion-label>
+          <div
+            slot="end"
+            class="breakdown-amount font-bold"
+            [ngClass]="stats().balance < 0 ? 'text-expense' : 'text-dark'">
+            {{ stats().balance | currency }}
+          </div>
+        </ion-item>
+
+        <!-- Debts (clickable drill-down) -->
+        <ion-item
+          [button]="true"
+          [detail]="false"
+          class="breakdown-item clickable-row"
+          (click)="openDebts()">
+          <ion-icon name="hand-left-outline" slot="start" color="warning"></ion-icon>
+          <ion-label>
+            <h3>Debts</h3>
+            <p>Tap to inspect borrowed & lent</p>
+          </ion-label>
+          <div slot="end" class="breakdown-end-group">
+            @if (hasDebts()) {
+              <div class="stacked-amounts">
+                @if (stats().debtReceivedAmount !== 0) {
+                  <span class="amount-line text-income">
+                    +{{ stats().debtReceivedAmount | currency }}
+                  </span>
+                }
+                @if (stats().debtLendedAmount !== 0) {
+                  <span class="amount-line text-expense">
+                    -{{ stats().debtLendedAmount | currency }}
+                  </span>
+                }
+              </div>
+            } @else {
+              <span class="breakdown-amount text-medium">{{ 0 | currency }}</span>
+            }
+            <ion-icon name="chevron-forward-outline" class="row-chevron"></ion-icon>
+          </div>
+        </ion-item>
+
+        <!-- Prepayments (clickable drill-down) -->
+        <ion-item
+          [button]="true"
+          [detail]="false"
+          class="breakdown-item clickable-row"
+          (click)="openPrepayments()">
+          <ion-icon name="layers-outline" slot="start" color="secondary"></ion-icon>
+          <ion-label>
+            <h3>Prepayments</h3>
+            <p>Tap to review remaining prepaid</p>
+          </ion-label>
+          <div slot="end" class="breakdown-end-group">
+            <span
+              class="breakdown-amount"
+              [ngClass]="hasPrepayments() ? 'text-prepayment' : 'text-medium'">
+              @if (hasPrepayments()) {
+                -{{ stats().prepaymentsAmount | currency }}
+              } @else {
+                {{ 0 | currency }}
+              }
+            </span>
+            <ion-icon name="chevron-forward-outline" class="row-chevron"></ion-icon>
+          </div>
+        </ion-item>
+      </ion-list>
+
+      <!-- Expected Real Balance Highlight -->
+      <div class="expected-real-balance-box">
+        <div>
+          <span class="expected-label">Expected Real Balance</span>
+          <p class="expected-sub ion-no-margin">Cash you should currently hold</p>
+        </div>
+        <strong
+          class="expected-amount"
+          [ngClass]="expectedRealBalance() < 0 ? 'text-expense' : 'text-compensate'">
+          {{ expectedRealBalance() | currency }}
+        </strong>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Count & Reconcile Form Card -->
+  <ion-card class="overview-card">
+    <ion-card-header>
+      <div class="overview-header-top">
+        <div>
+          <ion-card-subtitle>Reconcile</ion-card-subtitle>
+          <ion-card-title>Counted Money</ion-card-title>
+        </div>
+        @if (userEditedBalance() && discrepancy() !== 0) {
+          <ion-button fill="clear" size="small" (click)="useExpectedBalance()">
+            Reset to expected
+          </ion-button>
+        }
+      </div>
+    </ion-card-header>
+
+    <ion-card-content>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <app-input
+          type="number"
+          placeholder="Actual Counted Money (Real Balance)"
+          formControlName="balance"
+          [errors]="errors()">
+        </app-input>
+
+        @if (parsedEnteredRealBalance() !== null) {
+          <div class="reconciliation-summary">
+            <div class="reconcile-status-row">
+              @if (discrepancy() === 0) {
+                <span class="indicator-pill lg income">
+                  <ion-icon name="checkmark-circle-outline"></ion-icon>
+                  Exact match — no adjustment needed
+                </span>
+              } @else {
+                <span
+                  class="indicator-pill lg"
+                  [ngClass]="discrepancy() > 0 ? 'income' : 'expense'">
+                  <ion-icon name="swap-horizontal-outline"></ion-icon>
+                  {{ TransactionUtils.getAmountSign(discrepancy()) }}{{ discrepancy() | currency }}
+                  {{ discrepancy() > 0 ? 'surplus' : 'missing' }} (compensating transaction)
+                </span>
+              }
+            </div>
+
+            <div class="target-balance-row">
+              <div class="target-balance-info">
+                <span class="target-label">New Budget Balance</span>
+                @if (hasBalanceDomains()) {
+                  <ion-note class="target-formula">
+                    Counted
+                    @if (stats().debtLendedAmount !== 0) {
+                      + {{ stats().debtLendedAmount | currency }} lent
+                    }
+                    @if (stats().prepaymentsAmount !== 0) {
+                      + {{ stats().prepaymentsAmount | currency }} prepaid
+                    }
+                    @if (stats().debtReceivedAmount !== 0) {
+                      - {{ stats().debtReceivedAmount | currency }} borrowed
+                    }
+                  </ion-note>
+                }
+              </div>
+              <strong
+                class="target-value"
+                [ngClass]="isCalculatedBalanceNegative() ? 'text-expense' : 'text-dark'">
+                {{ calculatedBudgetBalance() | currency }}
+              </strong>
+            </div>
+
+            @if (isCalculatedBalanceNegative()) {
+              <div class="negative-warning">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                <span>Resulting budget balance cannot be negative.</span>
+              </div>
+            }
+          </div>
+        }
+
+        <div class="comment-input-wrap">
+          <app-input
+            type="textarea"
+            placeholder="Revision note (optional)"
+            formControlName="comment"
+            [errors]="errors()">
+          </app-input>
+        </div>
+
+        <app-field-error [errors]="errors()" fieldName="budgetId"></app-field-error>
+
+        <ion-button
+          type="submit"
+          expand="block"
+          color="primary"
+          class="submit-revision-btn"
+          [disabled]="!canSubmit()">
+          @if (isSubmitting()) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            <ion-icon name="checkmark-done-outline" slot="start"></ion-icon>
+            Perform Revision
+          }
+        </ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

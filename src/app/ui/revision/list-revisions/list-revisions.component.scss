@@ -1,0 +1,62 @@
+.revision-schedule-card {
+  margin-bottom: 12px;
+}
+
+.inline-meta-icon {
+  vertical-align: middle;
+  margin-right: 3px;
+}
+
+.schedule-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.next-date-block {
+  margin: 4px 0 14px;
+}
+
+.next-date-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ion-text-color);
+
+  ion-icon {
+    color: var(--ion-color-primary);
+    font-size: 1.3rem;
+  }
+}
+
+.period-started-label {
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+  margin-top: 3px;
+}
+
+.flow-line {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.perform-revision-btn {
+  margin-top: 16px;
+  font-weight: 700;
+}
+
+.revisions-list-header {
+  margin-bottom: 6px;
+}
+
+.revisions-list-card {
+  margin-top: 4px;
+
+  ion-list {
+    padding: 4px 0;
+    background: transparent;
+  }
+}

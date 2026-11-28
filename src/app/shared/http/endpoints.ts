@@ -15,6 +15,8 @@ export class Endpoints {
   public static readonly TRANSACTIONS_SEARCH = '/transactions/search';
   public static readonly TRANSACTION = '/transactions/:id';
   public static readonly REVISIONS = '/revisions';
+  public static readonly REVISION = '/revisions/:id';
+  public static readonly REVISIONS_SEARCH = '/revisions/search';
   public static readonly DEBTS = '/debts';
   public static readonly DEBT = '/debts/:id';
   public static readonly DEBTS_SEARCH = '/debts/search';

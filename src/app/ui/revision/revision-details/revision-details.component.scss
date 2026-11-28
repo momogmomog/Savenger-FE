@@ -1,0 +1,72 @@
+.header-badges {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.real-balance-pill-wrap {
+  margin-top: 8px;
+}
+
+.real-balance-badge {
+  font-weight: 600;
+  padding: 4px 10px;
+}
+
+.progress-section {
+  margin: 12px 0;
+
+  .progress-labels {
+    margin-top: 4px;
+  }
+}
+
+.breakdown-details-list {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ion-color-step-150);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+
+  .breakdown-label {
+    color: var(--ion-color-medium);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.comment-card {
+  margin-top: 0;
+}
+
+.transaction-note-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+  color: var(--ion-color-medium);
+  font-weight: 600;
+}
+
+.transaction-note-text {
+  font-size: 0.96rem;
+  line-height: 1.45;
+}
+
+.revision-tab-segment-wrap {
+  margin-bottom: 12px;
+}
+
+.analytics-tab-wrapper {
+  padding-bottom: 24px;
+}

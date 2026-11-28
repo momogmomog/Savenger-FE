@@ -1,0 +1,192 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="navigateAway.emit()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Revision #{{ revision().id }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-card class="overview-card">
+    <ion-card-header>
+      <div class="overview-header-top">
+        <div>
+          <ion-card-subtitle>
+            {{ budget().budgetName }} • #{{ revision().id }}
+          </ion-card-subtitle>
+          <ion-card-title>
+            {{ revision().revisionDate | date: 'mediumDate' }}
+          </ion-card-title>
+        </div>
+
+        <div class="header-badges">
+          @if (revision().autoRevise) {
+            <ion-badge color="tertiary">
+              <ion-icon name="flash-outline" style="vertical-align: middle; margin-right: 2px;"></ion-icon>
+              Auto-Revised
+            </ion-badge>
+          } @else {
+            <ion-badge color="primary">Manual</ion-badge>
+          }
+        </div>
+      </div>
+    </ion-card-header>
+
+    <ion-card-content>
+      <div class="hero-balance-section">
+        <span class="hero-caption">Closing Balance</span>
+        <div
+          class="hero-amount"
+          [ngClass]="revision().balance < 0 ? 'expense' : 'neutral'">
+          {{ revision().balance | currency }}
+        </div>
+
+        <div class="hero-dates">
+          <span>
+            <ion-icon name="calendar-outline"></ion-icon>
+            {{ revision().budgetStartDate | date: 'mediumDate' }} – {{ revision().revisionDate | date: 'mediumDate' }}
+          </span>
+        </div>
+
+        @if (hasBalanceDomains()) {
+          <div class="real-balance-pill-wrap">
+            <ion-badge color="medium" class="real-balance-badge">
+              Real Balance: {{ historicalRealBalance() | currency }}
+            </ion-badge>
+          </div>
+        }
+      </div>
+
+      @if (hasBudgetCap()) {
+        <div class="progress-section">
+          <ion-progress-bar
+            [value]="usagePercentage()"
+            [style.--progress-background]="healthColor()">
+          </ion-progress-bar>
+          <div class="progress-labels">
+            <ion-note class="text-tiny">
+              <strong>{{ revision().expensesAmount | currency }}</strong> spent ({{ usagePercentage() | percent }})
+            </ion-note>
+            <ion-note class="text-tiny">
+              Cap: {{ revision().budgetCap | currency }}
+            </ion-note>
+          </div>
+        </div>
+      }
+
+      <div class="summary-section">
+        <div class="summary-box">
+          <span class="summary-label">Earnings</span>
+          <strong class="summary-value text-income">
+            +{{ revision().earningsAmount | currency }}
+          </strong>
+          <span class="summary-sub">Period income</span>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-box">
+          <span class="summary-label">Expenses</span>
+          <strong class="summary-value text-expense">
+            -{{ revision().expensesAmount | currency }}
+          </strong>
+          <span class="summary-sub">Period spending</span>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-box ion-text-end">
+          <span class="summary-label">Net Flow</span>
+          <strong
+            class="summary-value"
+            [ngClass]="netFlow() > 0 ? 'text-income' : netFlow() < 0 ? 'text-expense' : 'text-dark'">
+            {{ TransactionUtils.getAmountSign(netFlow()) }}{{ netFlow() | currency }}
+          </strong>
+          <span class="summary-sub">In - Out</span>
+        </div>
+      </div>
+
+      @if (hasExtraBreakdown()) {
+        <div class="breakdown-details-list">
+          @if ((revision().debtReceivedAmount ?? 0) !== 0) {
+            <div class="breakdown-row">
+              <span class="breakdown-label">Debts Received</span>
+              <strong class="text-income">+{{ revision().debtReceivedAmount | currency }}</strong>
+            </div>
+          }
+          @if ((revision().debtLendedAmount ?? 0) !== 0) {
+            <div class="breakdown-row">
+              <span class="breakdown-label">Debts Lent</span>
+              <strong class="text-expense">-{{ revision().debtLendedAmount | currency }}</strong>
+            </div>
+          }
+          @if ((revision().prepaymentsAmount ?? 0) !== 0) {
+            <div class="breakdown-row">
+              <span class="breakdown-label">Remaining Prepayments</span>
+              <strong class="text-prepayment">-{{ revision().prepaymentsAmount | currency }}</strong>
+            </div>
+          }
+          @if (hasCompensation()) {
+            <div class="breakdown-row">
+              <span class="breakdown-label">
+                <ion-icon name="swap-horizontal-outline"></ion-icon>
+                Balance Adjustment
+              </span>
+              <strong
+                [ngClass]="(revision().compensationAmount ?? 0) > 0 ? 'text-income' : 'text-expense'">
+                {{ TransactionUtils.getAmountSign(revision().compensationAmount ?? 0) }}{{ revision().compensationAmount | currency }}
+              </strong>
+            </div>
+          }
+        </div>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  @if (revision().comment) {
+    <ion-card class="overview-card comment-card">
+      <ion-card-content>
+        <div class="transaction-note-header">
+          <ion-icon name="document-text-outline"></ion-icon>
+          <span>Revision Note</span>
+        </div>
+        <div class="transaction-note-text">{{ revision().comment }}</div>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <div class="ion-padding-horizontal revision-tab-segment-wrap">
+    <ion-segment
+      [value]="selectedTab()"
+      (ionChange)="onTabChange($event)"
+      mode="ios">
+      <ion-segment-button [value]="RevisionDetailsTab.TRANSACTIONS">
+        <ion-label>Transactions</ion-label>
+        <ion-icon name="receipt-outline"></ion-icon>
+      </ion-segment-button>
+      <ion-segment-button [value]="RevisionDetailsTab.ANALYTICS">
+        <ion-label>Analytics</ion-label>
+        <ion-icon name="bar-chart-outline"></ion-icon>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  @if (selectedTab() === RevisionDetailsTab.TRANSACTIONS) {
+    <app-executed-transactions
+      [budgetId]="revision().budgetId"
+      [revisionId]="revision().id"
+      [enableSearchFilter]="true"
+      [sectionTitle]="'Revision Transactions'">
+    </app-executed-transactions>
+  } @else {
+    <div class="analytics-tab-wrapper">
+      <app-analytics-breakdown
+        [budget]="budget()"
+        [query]="analyticsQuery()">
+      </app-analytics-breakdown>
+    </div>
+  }
+</ion-content>

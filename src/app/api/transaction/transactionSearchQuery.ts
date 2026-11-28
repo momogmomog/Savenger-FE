@@ -10,6 +10,7 @@ export interface TransactionQuery {
   dateCreated: BetweenQuery<string> | null;
   comment: string | null;
   revised: boolean | null;
+  revisionId: number | null;
   recurringTransactionId: number | null;
   prepaymentId: number | null;
   debtId: number | null;
@@ -28,6 +29,7 @@ export class TransactionQueryImpl implements TransactionQuery {
   dateCreated: BetweenQuery<string> | null = null;
   comment: string | null = null;
   revised: boolean | null = null;
+  revisionId: number | null = null;
   recurringTransactionId: number | null = null;
   prepaymentId: number | null = null;
   debtId: number | null = null;

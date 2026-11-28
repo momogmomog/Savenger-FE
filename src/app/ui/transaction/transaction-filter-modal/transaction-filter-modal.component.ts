@@ -91,12 +91,19 @@ export class TransactionFilterModalComponent
       categoryIds: new FormArray<FormControl<number>>([]),
       tagIds: new FormArray<FormControl<number>>([]),
       userIds: new FormArray<FormControl<number>>([]),
-      revised: new FormControl<boolean | null>(null),
+      revised: new FormControl<boolean | null>(
+        this.payload().hideRevisedFilter ? q.revised : null,
+      ),
     });
   }
 
   clearFilters(): void {
     this.form.reset();
+    if (this.payload().hideRevisedFilter) {
+      this.form.controls['revised'].setValue(
+        this.payload().currentQuery.revised,
+      );
+    }
     (this.form.controls['categoryIds'] as FormArray).clear();
     (this.form.controls['tagIds'] as FormArray).clear();
     (this.form.controls['userIds'] as FormArray).clear();

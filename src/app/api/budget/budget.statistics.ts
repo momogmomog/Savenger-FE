@@ -7,6 +7,7 @@ export interface BudgetStatistics {
   earningsAmount: number;
   debtLendedAmount: number;
   debtReceivedAmount: number;
+  prepaymentsAmount: number;
   realBalance: number;
 }
 
@@ -17,5 +18,6 @@ export class EmptyBudgetStatistics implements BudgetStatistics {
   earningsAmount = 0;
   debtLendedAmount = 0;
   debtReceivedAmount = 0;
+  prepaymentsAmount = 0;
   realBalance = 0;
 }

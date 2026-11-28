@@ -1,5 +1,5 @@
 export interface CreateRevisionPayload {
   balance: number | null;
-  comment: string | number;
+  comment: string | null;
   budgetId: number;
 }

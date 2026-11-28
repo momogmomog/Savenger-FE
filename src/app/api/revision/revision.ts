@@ -3,13 +3,14 @@ export interface Revision {
   revisionDate: string;
   budgetStartDate: string;
   balance: number;
-  budgetCap: number;
+  budgetCap: number | null;
   expensesAmount: number;
   earningsAmount: number;
-  debtLendedAmount: number;
-  debtReceivedAmount: number;
-  compensationAmount: number;
+  debtLendedAmount: number | null;
+  debtReceivedAmount: number | null;
+  prepaymentsAmount: number | null;
+  compensationAmount: number | null;
   autoRevise: boolean;
-  comment: string;
+  comment: string | null;
   budgetId: number;
 }

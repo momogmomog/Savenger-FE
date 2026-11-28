@@ -1,0 +1,70 @@
+<ion-item
+  [button]="true"
+  [detail]="false"
+  class="revision-card-item"
+  (click)="onClick.emit(revision())">
+  <div
+    slot="start"
+    class="revision-type-icon"
+    [class.auto]="revision().autoRevise">
+    <ion-icon
+      [name]="revision().autoRevise ? 'flash-outline' : 'checkmark-done-circle-outline'">
+    </ion-icon>
+  </div>
+
+  <ion-label class="ion-text-wrap">
+    <div class="revision-title-row">
+      <h3 class="revision-date-title">
+        {{ revision().revisionDate | date: 'mediumDate' }}
+      </h3>
+      <span class="revision-id-label">#{{ revision().id }}</span>
+      @if (revision().autoRevise) {
+        <span class="indicator-pill recurring">Auto</span>
+      }
+    </div>
+
+    <div class="revision-meta">
+      <ion-icon name="calendar-outline"></ion-icon>
+      <span>
+        {{ revision().budgetStartDate | date: 'MMM d' }} – {{ revision().revisionDate | date: 'MMM d, y' }}
+      </span>
+    </div>
+
+    <div class="revision-flows-row">
+      <span class="indicator-pill income">
+        +{{ revision().earningsAmount | currency }}
+      </span>
+      <span class="indicator-pill expense">
+        -{{ revision().expensesAmount | currency }}
+      </span>
+      @if (hasCompensation()) {
+        <span class="indicator-pill compensate">
+          <ion-icon name="swap-horizontal-outline"></ion-icon>
+          {{ TransactionUtils.getAmountSign(revision().compensationAmount ?? 0) }}{{ revision().compensationAmount | currency }}
+        </span>
+      }
+    </div>
+
+    @if (revision().comment) {
+      <div class="revision-comment-preview">
+        {{ revision().comment }}
+      </div>
+    }
+
+    @if (hasBudgetCap()) {
+      <div class="revision-progress">
+        <ion-progress-bar
+          [value]="usagePercentage()"
+          [style.--progress-background]="healthColor()">
+        </ion-progress-bar>
+      </div>
+    }
+  </ion-label>
+
+  <div slot="end" class="revision-balance-col">
+    <span class="balance-caption">Balance</span>
+    <span class="balance-amount" [class.text-expense]="revision().balance < 0">
+      {{ revision().balance | currency }}
+    </span>
+  </div>
+</ion-item>

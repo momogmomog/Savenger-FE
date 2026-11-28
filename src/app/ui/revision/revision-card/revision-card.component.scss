@@ -1,0 +1,107 @@
+.revision-card-item {
+  --background: transparent;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --inner-padding-end: 0;
+  margin-bottom: 4px;
+}
+
+.revision-type-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  margin-right: 12px;
+  background: rgba(var(--color-compensate-rgb), 0.12);
+  color: var(--color-compensate);
+
+  &.auto {
+    background: rgba(var(--color-recurring-rgb), 0.14);
+    color: var(--color-recurring);
+  }
+}
+
+.revision-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+
+.revision-date-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin: 0;
+  color: var(--ion-text-color);
+}
+
+.revision-id-label {
+  font-size: 0.72rem;
+  color: var(--ion-color-medium);
+  font-weight: 600;
+}
+
+.revision-meta {
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+
+  ion-icon {
+    font-size: 0.85rem;
+  }
+}
+
+.revision-flows-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.revision-comment-preview {
+  margin-top: 5px;
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+  font-style: italic;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.revision-progress {
+  margin-top: 6px;
+
+  ion-progress-bar {
+    height: 4px;
+    border-radius: 2px;
+  }
+}
+
+.revision-balance-col {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin-left: 8px;
+
+  .balance-caption {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ion-color-medium);
+    font-weight: 600;
+  }
+
+  .balance-amount {
+    font-weight: 700;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+}

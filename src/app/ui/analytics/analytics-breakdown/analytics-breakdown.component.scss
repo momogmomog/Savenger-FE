@@ -1,0 +1,91 @@
+ion-card.analytics-card,
+ion-card.analytics-list-card {
+  border-radius: var(--card-border-radius-lg, 24px);
+  background: var(--ion-card-background);
+  margin-top: 10px;
+}
+
+.analytics-card-header-row,
+.analytics-details-header,
+.tag-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mode-segment-wrapper {
+  width: 150px;
+}
+
+.analytics-mode-segment {
+  --background: var(--ion-color-step-100);
+}
+
+.chart-container {
+  position: relative;
+  min-height: 270px;
+  width: 100%;
+}
+
+.category-item-wrapper,
+.tag-item-wrapper {
+  width: 100%;
+  padding: 8px 0;
+}
+
+.category-item-wrapper .item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.category-income-expense-divider {
+  margin: 10px 0;
+  border-top: 1px solid var(--ion-color-step-150);
+}
+
+.category-budget-progress {
+  margin-top: 5px;
+
+  ion-progress-bar {
+    height: 6px;
+    border-radius: 3px;
+  }
+
+  .progress-labels {
+    margin-top: 4px;
+
+    .text-tiny {
+      font-size: 0.75rem;
+    }
+  }
+}
+
+.analytics-details-title {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+}
+
+.tag-row {
+  margin-bottom: 4px;
+}
+
+.tag-label-group {
+  display: flex;
+  align-items: center;
+}
+
+.tag-icon {
+  margin-right: 10px;
+}
+
+.tag-count {
+  font-size: 0.8em;
+}
+
+.tag-row-spacer {
+  height: 4px;
+}
