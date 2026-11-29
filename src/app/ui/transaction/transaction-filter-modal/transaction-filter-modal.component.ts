@@ -19,6 +19,7 @@ import {
   TransactionFilterModalResult,
 } from './transaction-filter-modal.payload';
 import { TransactionType } from '../../../api/transaction/transaction.type';
+import { TransactionQuery } from '../../../api/transaction/transactionSearchQuery';
 import { SelectOptions } from '../../../api/common/select-options';
 import { DatePickerComponent } from '../../../shared/form-controls/date-picker/date-picker.component';
 import { InputComponent } from '../../../shared/form-controls/input/input.component';
@@ -91,19 +92,12 @@ export class TransactionFilterModalComponent
       categoryIds: new FormArray<FormControl<number>>([]),
       tagIds: new FormArray<FormControl<number>>([]),
       userIds: new FormArray<FormControl<number>>([]),
-      revised: new FormControl<boolean | null>(
-        this.payload().hideRevisedFilter ? q.revised : null,
-      ),
+      revised: new FormControl<boolean | null>(null),
     });
   }
 
   clearFilters(): void {
     this.form.reset();
-    if (this.payload().hideRevisedFilter) {
-      this.form.controls['revised'].setValue(
-        this.payload().currentQuery.revised,
-      );
-    }
     (this.form.controls['categoryIds'] as FormArray).clear();
     (this.form.controls['tagIds'] as FormArray).clear();
     (this.form.controls['userIds'] as FormArray).clear();
@@ -116,29 +110,34 @@ export class TransactionFilterModalComponent
   applyFilters(): void {
     const raw = this.form.getRawValue();
 
+    const query: Partial<TransactionQuery> = {
+      type: raw.type,
+      comment: raw.comment,
+      categoryIds: raw.categoryIds,
+      tagIds: raw.tagIds,
+      userIds: raw.userIds,
+      amount:
+        raw.amountMin != null || raw.amountMax != null
+          ? { min: raw.amountMin, max: raw.amountMax }
+          : null,
+      dateCreated:
+        raw.dateMin != null || raw.dateMax != null
+          ? {
+              min: raw.dateMin?.toISOString(),
+              max: raw.dateMax?.toISOString(),
+            }
+          : null,
+    };
+
+    if (!this.payload().hideRevisedFilter) {
+      query.revised = raw.revised;
+    }
+
     const result: TransactionFilterModalResult = {
       selectedTags: this.activeTags,
       selectedCategories: this.activeCategories,
       selectedUsers: this.activeUsers,
-      query: {
-        type: raw.type,
-        comment: raw.comment,
-        categoryIds: raw.categoryIds,
-        tagIds: raw.tagIds,
-        userIds: raw.userIds,
-        revised: raw.revised,
-        amount:
-          raw.amountMin != null || raw.amountMax != null
-            ? { min: raw.amountMin, max: raw.amountMax }
-            : null,
-        dateCreated:
-          raw.dateMin != null || raw.dateMax != null
-            ? {
-                min: raw.dateMin?.toISOString(),
-                max: raw.dateMax?.toISOString(),
-              }
-            : null,
-      },
+      query,
     };
 
     this.dismiss(result);

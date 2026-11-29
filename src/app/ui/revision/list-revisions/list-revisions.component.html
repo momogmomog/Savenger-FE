@@ -34,7 +34,7 @@
           </div>
 
           <div class="schedule-badges">
-            @if (budget().autoRevise) {
+            @if (activeBudget().autoRevise) {
               <ion-badge color="warning">
                 <ion-icon name="alert-circle-outline" class="inline-meta-icon"></ion-icon>
                 Auto-Revise
@@ -53,10 +53,10 @@
         <div class="next-date-block">
           <div class="next-date-value">
             <ion-icon name="calendar-outline"></ion-icon>
-            <span>{{ budget().dueDate | date: 'mediumDate' }}</span>
+            <span>{{ activeBudget().dueDate | date: 'mediumDate' }}</span>
           </div>
           <div class="period-started-label">
-            Period started {{ budget().dateStarted | date: 'mediumDate' }}
+            Period started {{ activeBudget().dateStarted | date: 'mediumDate' }}
           </div>
         </div>
 

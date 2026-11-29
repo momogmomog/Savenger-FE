@@ -238,11 +238,6 @@ export class ExecutedTransactionsComponent {
 
     resp.ifConfirmed((result: TransactionFilterModalResult) => {
       this.filterState.applyFilterResult(this.query, result);
-      if (this.revisionId() !== null) {
-        this.query.revised = true;
-      } else if (this.unrevisedOnly()) {
-        this.query.revised = false;
-      }
       void this.reloadTransactions();
     });
   }

@@ -102,18 +102,24 @@ export class ListRevisionsComponent {
   isLoadingChart = signal<boolean>(false);
   chartRevisions = signal<Revision[]>([]);
 
+  activeBudget = computed(() => {
+    const statBudget = this.stats().budget;
+    const current = this.budget();
+    return statBudget.id === current.id ? statBudget : current;
+  });
+
   hasActiveBudget = computed(
     () => this.budget().id !== BudgetSliderService.INITIAL_BUDGET.id,
   );
 
   humanReadableRule = computed(() => {
-    const rule = this.budget().recurringRule;
+    const rule = this.activeBudget().recurringRule;
     if (!rule) return '';
     return RRuleUtils.toHumanReadableText(rule) || rule;
   });
 
   dueDateStatus = computed(() =>
-    RevisionUtils.getDueDateStatus(this.budget().dueDate),
+    RevisionUtils.getDueDateStatus(this.activeBudget().dueDate),
   );
 
   private query: RevisionQuery = new RevisionQueryImpl(null);
@@ -202,7 +208,7 @@ export class ListRevisionsComponent {
   async onRevisionClick(revision: Revision): Promise<void> {
     await this.modalPresetsService.openRevisionDetails(
       revision.id,
-      this.budget(),
+      this.activeBudget(),
       revision,
     );
   }
