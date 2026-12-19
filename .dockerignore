@@ -1,0 +1,12 @@
+.git
+.vscode
+.angular
+android
+node_modules
+www
+dist
+coverage
+*.md
+.env
+.DS_Store
+generate-llm-bundle.js
