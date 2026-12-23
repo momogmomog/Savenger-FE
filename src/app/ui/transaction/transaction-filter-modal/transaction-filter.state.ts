@@ -14,32 +14,42 @@ export class TransactionFilterState {
   readonly activeCategories = signal<Category[]>([]);
   readonly activeUsers = signal<OtherUser[]>([]);
 
-  public static hasActiveFilters(query: TransactionQuery): boolean {
+  public static hasActiveFilters(
+    query: TransactionQuery,
+    defaultRevised: boolean | null = false,
+  ): boolean {
     return (
       !!query.type ||
       !!query.amount ||
       !!query.dateCreated ||
       !!query.comment ||
+      (!query.revisionId && query.revised !== defaultRevised) ||
       query.categoryIds.length > 0 ||
       query.tagIds.length > 0 ||
       query.userIds.length > 0
     );
   }
 
-  public syncWithQuery(query: TransactionQuery): void {
-    this.isFiltering.set(TransactionFilterState.hasActiveFilters(query));
+  public syncWithQuery(
+    query: TransactionQuery,
+    defaultRevised: boolean | null = false,
+  ): void {
+    this.isFiltering.set(
+      TransactionFilterState.hasActiveFilters(query, defaultRevised),
+    );
   }
 
   public applyFilterResult(
     query: TransactionQuery,
     result: TransactionFilterModalResult,
+    defaultRevised: boolean | null = false,
   ): void {
     this.activeTags.set(result.selectedTags);
     this.activeCategories.set(result.selectedCategories);
     this.activeUsers.set(result.selectedUsers);
 
     Object.assign(query, result.query);
-    this.syncWithQuery(query);
+    this.syncWithQuery(query, defaultRevised);
   }
 
   public clear(): void {

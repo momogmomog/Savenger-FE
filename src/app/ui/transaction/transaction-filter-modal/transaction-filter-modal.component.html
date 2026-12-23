@@ -44,7 +44,11 @@
     </app-tag-multiselect-control>
 
     @if (!payload().hideRevisedFilter) {
-      <app-checkbox label="Revised" [formControlName]="'revised'"></app-checkbox>
+      <app-select
+        formControlName="revised"
+        [options]="revisedOptions"
+        placeholder="Revised">
+      </app-select>
     }
 
   </form>

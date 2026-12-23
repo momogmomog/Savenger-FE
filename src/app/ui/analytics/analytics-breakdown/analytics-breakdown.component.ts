@@ -212,6 +212,17 @@ export class AnalyticsBreakdownComponent {
         this.tagAnalytics.set(tagResp.response.items);
         this.updateTagChart(tagResp.response.items);
       }
+
+      if (!catResp.isSuccess || !tagResp.isSuccess) {
+        const errors = [
+          ...(catResp.isSuccess ? [] : catResp.errors),
+          ...(tagResp.isSuccess ? [] : tagResp.errors),
+        ];
+        await this.modalService.showValidationErrors(
+          errors,
+          'Failed to load analytics',
+        );
+      }
     } finally {
       this.isLoading.set(false);
     }

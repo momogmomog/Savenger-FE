@@ -24,6 +24,7 @@ import { SelectOptions } from '../../../api/common/select-options';
 import { DatePickerComponent } from '../../../shared/form-controls/date-picker/date-picker.component';
 import { InputComponent } from '../../../shared/form-controls/input/input.component';
 import { SelectComponent } from '../../../shared/form-controls/select/select.component';
+import { SelectOption } from '../../../shared/form-controls/select/select.option';
 import { TagMultiselectControlComponent } from '../../tag/tag-multiselect-control/tag-multiselect-control.component';
 import { CategoryMultiselectControlComponent } from '../../category/category-multiselect-control/category-multiselect-control.component';
 // import { UserMultiselectControlComponent } from '../../user/user-multiselect-control/user-multiselect-control.component';
@@ -31,7 +32,6 @@ import { Tag } from '../../../api/tag/tag';
 import { Category } from '../../../api/category/category';
 import { OtherUser } from '../../../api/user/user';
 import { ModalContentBaseComponent } from '../../../shared/modal/modals/modal-content-base.component';
-import { CheckboxComponent } from '../../../shared/form-controls/checkbox/checkbox.component';
 
 @Component({
   selector: 'app-transaction-filter-modal',
@@ -50,7 +50,6 @@ import { CheckboxComponent } from '../../../shared/form-controls/checkbox/checkb
     DatePickerComponent,
     TagMultiselectControlComponent,
     CategoryMultiselectControlComponent,
-    CheckboxComponent,
     // UserMultiselectControlComponent,
   ],
 })
@@ -65,6 +64,12 @@ export class TransactionFilterModalComponent
   transactionTypeOptions = [
     { key: 'All', value: null },
     ...SelectOptions.transactionTypeOptions(),
+  ];
+
+  revisedOptions: SelectOption[] = [
+    { key: 'Non-revised', value: false },
+    { key: 'Revised', value: true },
+    { key: 'All', value: null },
   ];
 
   activeTags: Tag[] = [];
@@ -92,12 +97,14 @@ export class TransactionFilterModalComponent
       categoryIds: new FormArray<FormControl<number>>([]),
       tagIds: new FormArray<FormControl<number>>([]),
       userIds: new FormArray<FormControl<number>>([]),
-      revised: new FormControl<boolean | null>(null),
+      revised: new FormControl<boolean | null>(
+        q.revised !== undefined ? q.revised : false,
+      ),
     });
   }
 
   clearFilters(): void {
-    this.form.reset();
+    this.form.reset({ revised: false });
     (this.form.controls['categoryIds'] as FormArray).clear();
     (this.form.controls['tagIds'] as FormArray).clear();
     (this.form.controls['userIds'] as FormArray).clear();

@@ -8,10 +8,14 @@ import {
   WrappedResponse,
 } from '../../shared/util/field-error-wrapper';
 import { CreateTransactionPayload } from './dto/create-transaction.payload';
+import { ModalService } from '../../shared/modal/modal.service';
 
 @Injectable({ providedIn: 'root' })
 export class TransactionService {
-  constructor(private repository: TransactionRepository) {}
+  constructor(
+    private repository: TransactionRepository,
+    private modalService: ModalService,
+  ) {}
 
   public async search(
     query: TransactionSearchQuery,
@@ -22,6 +26,10 @@ export class TransactionService {
 
     if (!resp.isSuccess) {
       console.error(resp);
+      await this.modalService.showValidationErrors(
+        resp.errors,
+        'Failed to load transactions',
+      );
       return new EmptyPage();
     }
 

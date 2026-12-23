@@ -14,6 +14,7 @@ import {
 } from './shells/modal-shell.types';
 import { ModalDismissType } from './modal-dismiss.type';
 import { ObjectUtils } from '../util/object-utils';
+import { FieldError } from '../field-error/field-error';
 
 export type CustomModalOptions = Omit<
   ModalOptions,
@@ -119,11 +120,33 @@ export class ModalService {
     await toast.present();
   }
 
-  public async showDangerToast(msg: string): Promise<void> {
+  public async showDangerToast(msg: string, duration = 2000): Promise<void> {
     const toast = await this.toastCtrl.create({
       message: msg,
-      duration: 2000,
+      duration,
       color: 'danger',
+    });
+    await toast.present();
+  }
+
+  public async showValidationErrors(
+    errors: FieldError[],
+    fallbackMsg = 'Validation error',
+  ): Promise<void> {
+    const messages = Array.from(
+      new Set(
+        (errors || [])
+          .map((e) => e.message?.trim())
+          .filter((m): m is string => !!m),
+      ),
+    );
+    const msg = messages.length > 0 ? messages.join('\n') : fallbackMsg;
+
+    const toast = await this.toastCtrl.create({
+      message: msg,
+      duration: 4000,
+      color: 'danger',
+      buttons: [{ text: 'OK', role: 'cancel' }],
     });
     await toast.present();
   }

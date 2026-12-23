@@ -28,7 +28,7 @@ export class TransactionQueryImpl implements TransactionQuery {
   amount: BetweenQuery<number> | null = null;
   dateCreated: BetweenQuery<string> | null = null;
   comment: string | null = null;
-  revised: boolean | null = null;
+  revised: boolean | null = false;
   revisionId: number | null = null;
   recurringTransactionId: number | null = null;
   prepaymentId: number | null = null;

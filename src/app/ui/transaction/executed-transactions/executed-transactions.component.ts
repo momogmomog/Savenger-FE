@@ -237,7 +237,20 @@ export class ExecutedTransactionsComponent {
     );
 
     resp.ifConfirmed((result: TransactionFilterModalResult) => {
-      this.filterState.applyFilterResult(this.query, result);
+      this.filterState.applyFilterResult(
+        this.query,
+        result,
+        this.query.revised,
+      );
+      if (!hideRevised) {
+        if (result.query.revised === true) {
+          this.revisedFilter.set(ExecutedTransactionsRevisedFilter.REVISED);
+        } else if (result.query.revised === false) {
+          this.revisedFilter.set(ExecutedTransactionsRevisedFilter.UNREVISED);
+        } else {
+          this.revisedFilter.set(ExecutedTransactionsRevisedFilter.ALL);
+        }
+      }
       void this.reloadTransactions();
     });
   }
