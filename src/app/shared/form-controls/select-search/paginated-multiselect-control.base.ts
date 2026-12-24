@@ -47,6 +47,10 @@ export abstract class PaginatedMultiselectControlBase<
 
     effect(() => {
       this.query.budgetId = this.budgetId();
+      this.syncExtraQueryInputs();
+      this.query.page.pageNumber = 0;
+      this.payload.set(new EmptyPage());
+      this.items = [];
       this.fetchedOnce = this.fetchItems();
     });
 
@@ -87,6 +91,8 @@ export abstract class PaginatedMultiselectControlBase<
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   protected onSelectionRefreshed(ids: number[], selected: TItem[]): void {}
+
+  protected syncExtraQueryInputs(): void {}
 
   async fetchItems(): Promise<void> {
     const resp = await this.fetchPage();
@@ -135,6 +141,9 @@ export abstract class PaginatedMultiselectControlBase<
 
   protected onSelectionChange(item: SelectSearchItem<TItem> | null): void {
     if (item?.objRef) {
+      if (this.formArray().getRawValue().includes(item.objRef.id)) {
+        return;
+      }
       this.addItemId(item.objRef.id);
       this.excludedItems.push(item.objRef);
     }

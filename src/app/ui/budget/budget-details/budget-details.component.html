@@ -183,20 +183,61 @@
     <ion-card class="section-list-card">
       <ion-list lines="full">
         @for (category of categories(); track category.id) {
-          <ion-item>
-            <ion-icon slot="start" name="folder-open-outline" color="primary"></ion-icon>
+          <ion-item
+            [button]="true"
+            [detail]="false"
+            [class.hidden-entity]="category.active === false"
+            (click)="openEditCategoryModal(category)">
+            <ion-icon
+              slot="start"
+              name="folder-open-outline"
+              [color]="category.active === false ? 'medium' : 'primary'">
+            </ion-icon>
             <ion-label>
-              <h3>{{ category.categoryName }}</h3>
+              <div class="entity-title-row">
+                <h3>{{ category.categoryName }}</h3>
+                @if (category.transactionType) {
+                  <ion-badge
+                    class="entity-meta-badge"
+                    [color]="TransactionUtils.getColor(category.transactionType)">
+                    {{ category.transactionType }}
+                  </ion-badge>
+                }
+                @if (category.active === false) {
+                  <ion-badge class="entity-meta-badge" color="medium">
+                    Hidden
+                  </ion-badge>
+                }
+              </div>
+              <p>
+                @if (category.budgetCap) {
+                  <span class="text-expense font-bold">{{ category.budgetCap | currency }}</span> limit
+                } @else {
+                  No Limit
+                }
+              </p>
             </ion-label>
-            @if (category.budgetCap) {
-              <span slot="end" class="ion-text-end text-expense font-bold">
-                {{ category.budgetCap | currency }}
-              </span>
-            } @else {
-              <span slot="end" class="ion-text-end text-medium">
-                No Limit
-              </span>
-            }
+            <div slot="end" class="entity-actions">
+              <ion-button
+                fill="clear"
+                size="small"
+                color="medium"
+                [title]="category.active === false ? 'Show category' : 'Hide category'"
+                (click)="toggleCategoryActive(category, $event)">
+                <ion-icon
+                  slot="icon-only"
+                  [name]="category.active === false ? 'eye-outline' : 'eye-off-outline'">
+                </ion-icon>
+              </ion-button>
+              <ion-button
+                fill="clear"
+                size="small"
+                color="primary"
+                title="Edit category"
+                (click)="$event.stopPropagation(); openEditCategoryModal(category)">
+                <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+              </ion-button>
+            </div>
           </ion-item>
         } @empty {
           <div class="ion-padding ion-text-center text-medium">
@@ -219,20 +260,64 @@
     <ion-card class="section-list-card">
       <ion-list lines="full">
         @for (tag of tags(); track tag.id) {
-          <ion-item>
-            <ion-icon slot="start" name="pricetags-outline" color="secondary"></ion-icon>
+          <ion-item
+            [button]="true"
+            [detail]="false"
+            [class.hidden-entity]="tag.active === false"
+            (click)="openEditTagModal(tag)">
+            <ion-icon
+              slot="start"
+              name="pricetags-outline"
+              [color]="tag.active === false ? 'medium' : 'secondary'">
+            </ion-icon>
             <ion-label>
-              <h3>#{{ tag.tagName }}</h3>
+              <div class="entity-title-row">
+                <h3>#{{ tag.tagName }}</h3>
+                @if (tag.transactionType) {
+                  <ion-badge
+                    class="entity-meta-badge"
+                    [color]="TransactionUtils.getColor(tag.transactionType)">
+                    {{ tag.transactionType }}
+                  </ion-badge>
+                }
+                @if (tag.active === false) {
+                  <ion-badge class="entity-meta-badge" color="medium">
+                    Hidden
+                  </ion-badge>
+                }
+              </div>
+              <p>
+                @if (tag.budgetCap) {
+                  <span class="text-expense font-bold">{{ tag.budgetCap | currency }}</span> limit
+                } @else {
+                  No Limit
+                }
+                @if (tag.categories && tag.categories.length > 0) {
+                  • {{ formatTagCategories(tag) }}
+                }
+              </p>
             </ion-label>
-            @if (tag.budgetCap) {
-              <span slot="end" class="ion-text-end text-expense font-bold">
-                {{ tag.budgetCap | currency }}
-              </span>
-            } @else {
-              <span slot="end" class="ion-text-end text-medium">
-                No Limit
-              </span>
-            }
+            <div slot="end" class="entity-actions">
+              <ion-button
+                fill="clear"
+                size="small"
+                color="medium"
+                [title]="tag.active === false ? 'Show tag' : 'Hide tag'"
+                (click)="toggleTagActive(tag, $event)">
+                <ion-icon
+                  slot="icon-only"
+                  [name]="tag.active === false ? 'eye-outline' : 'eye-off-outline'">
+                </ion-icon>
+              </ion-button>
+              <ion-button
+                fill="clear"
+                size="small"
+                color="primary"
+                title="Edit tag"
+                (click)="$event.stopPropagation(); openEditTagModal(tag)">
+                <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+              </ion-button>
+            </div>
           </ion-item>
         } @empty {
           <div class="ion-padding ion-text-center text-medium">

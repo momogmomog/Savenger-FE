@@ -5,8 +5,10 @@ import { CategoryService } from '../../api/category/category.service';
 import { LoaderComponent } from '../../shared/loader/loader.component';
 import { ShowLoader } from '../../shared/loader/show.loader.decorator';
 import { FieldError } from '../../shared/field-error/field-error';
-import { CreateCategoryPayload } from '../../api/category/create-category.payload';
-import { CategoryFormComponent } from './category-form/category-form.component';
+import {
+  CategoryFormComponent,
+  CategoryFormValue,
+} from './category-form/category-form.component';
 
 @Component({
   template: ` <app-loader loaderName="catLoader"></app-loader>
@@ -28,13 +30,20 @@ export class CreateCategoryModal extends ModalContentBaseComponent<
   }
 
   @ShowLoader({ name: 'catLoader' })
-  async onFormSubmit(payload: CreateCategoryPayload): Promise<void> {
+  async onFormSubmit(payload: CategoryFormValue): Promise<void> {
     this.errors.set([]);
 
-    const resp = await this.categoryService.create(payload);
+    const resp = await this.categoryService.create({
+      categoryName: payload.categoryName,
+      budgetCap: payload.budgetCap,
+      budgetId: payload.budgetId,
+      transactionType: payload.transactionType,
+    });
     if (resp.isSuccess) {
       void this.close(true);
       return;
     }
+
+    this.errors.set(resp.errors);
   }
 }

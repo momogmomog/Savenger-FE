@@ -46,6 +46,8 @@ import {
   calendarOutline,
   createOutline,
   ellipsisVertical,
+  eyeOffOutline,
+  eyeOutline,
   folderOpenOutline,
   layersOutline,
   pencilOutline,
@@ -64,9 +66,11 @@ import { ShellType } from '../../../shared/modal/shells/modal-shell.types';
 import { Category } from '../../../api/category/category';
 import { CategoryService } from '../../../api/category/category.service';
 import { CreateCategoryModal } from '../../category/create-category.modal';
+import { EditCategoryModal } from '../../category/edit-category.modal';
 import { TagService } from '../../../api/tag/tag.service';
 import { Tag } from '../../../api/tag/tag';
 import { CreateTagModal } from '../../tag/create-tag.modal';
+import { EditTagModal } from '../../tag/edit-tag.modal';
 import { TransactionType } from '../../../api/transaction/transaction.type';
 import { TransactionUtils } from '../../../shared/util/transaction-utils';
 import {
@@ -177,6 +181,8 @@ export class BudgetDetailsPage implements OnInit {
       peopleOutline,
       pencilOutline,
       createOutline,
+      eyeOutline,
+      eyeOffOutline,
       stopCircleOutline,
       trashOutline,
       personAddOutline,
@@ -266,6 +272,50 @@ export class BudgetDetailsPage implements OnInit {
     });
   }
 
+  protected async openEditCategoryModal(category: Category): Promise<void> {
+    const reload = await this.modalService.openAndWait(
+      EditCategoryModal,
+      category,
+      {
+        shellType: ShellType.HEADER,
+        title: `Edit Category`,
+        showCloseButton: true,
+      },
+    );
+
+    reload.ifConfirmed((confirmed) => {
+      if (confirmed) {
+        void this.loadCategories();
+      }
+    });
+  }
+
+  protected async toggleCategoryActive(
+    category: Category,
+    event: Event,
+  ): Promise<void> {
+    event.stopPropagation();
+    const nextActive = !category.active;
+    const resp = await this.categoryService.update(category.id, {
+      categoryName: category.categoryName,
+      budgetCap: category.budgetCap,
+      active: nextActive,
+      transactionType: category.transactionType,
+    });
+
+    if (resp.isSuccess) {
+      await this.modalService.showSuccess(
+        nextActive ? 'Category shown' : 'Category hidden',
+      );
+      await this.loadCategories();
+    } else {
+      await this.modalService.showValidationErrors(
+        resp.errors,
+        'Failed to update category',
+      );
+    }
+  }
+
   protected async openAddTagModal(): Promise<void> {
     const reload = await this.modalService.openAndWait(
       CreateTagModal,
@@ -282,6 +332,49 @@ export class BudgetDetailsPage implements OnInit {
         void this.loadTags();
       }
     });
+  }
+
+  protected async openEditTagModal(tag: Tag): Promise<void> {
+    const reload = await this.modalService.openAndWait(EditTagModal, tag, {
+      shellType: ShellType.HEADER,
+      title: `Edit Tag`,
+      showCloseButton: true,
+    });
+
+    reload.ifConfirmed((confirmed) => {
+      if (confirmed) {
+        void this.loadTags();
+      }
+    });
+  }
+
+  protected async toggleTagActive(tag: Tag, event: Event): Promise<void> {
+    event.stopPropagation();
+    const nextActive = !tag.active;
+    const resp = await this.tagService.update(tag.id, {
+      tagName: tag.tagName,
+      budgetCap: tag.budgetCap,
+      active: nextActive,
+      budgetId: tag.budgetId,
+      transactionType: tag.transactionType,
+      categoryIds: (tag.categories || []).map((c) => c.id),
+    });
+
+    if (resp.isSuccess) {
+      await this.modalService.showSuccess(
+        nextActive ? 'Tag shown' : 'Tag hidden',
+      );
+      await this.loadTags();
+    } else {
+      await this.modalService.showValidationErrors(
+        resp.errors,
+        'Failed to update tag',
+      );
+    }
+  }
+
+  protected formatTagCategories(tag: Tag): string {
+    return (tag.categories || []).map((c) => c.categoryName).join(', ');
   }
 
   protected onTabChange(event: CustomEvent): void {

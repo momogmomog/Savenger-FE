@@ -33,7 +33,9 @@
       <div class="field-group ion-margin-top">
         <app-category-select-control
           formControlName="categoryId"
-          [budgetId]="budgetId()">
+          [budgetId]="budgetId()"
+          [activeOnly]="true"
+          [transactionType]="selectedType()">
         </app-category-select-control>
         <app-field-error [errors]="errors()" fieldName="categoryId"></app-field-error>
       </div>
@@ -119,6 +121,10 @@
         <app-tag-multiselect-control
           [budgetId]="budgetId()"
           [form]="form"
+          [activeOnly]="true"
+          [transactionType]="selectedType()"
+          [categoryId]="selectedCategoryId()"
+          [includeCategorySpecific]="false"
           [shouldInitTags]="initTags()"
           [existingTags]="recurringTransaction()?.tags">
         </app-tag-multiselect-control>

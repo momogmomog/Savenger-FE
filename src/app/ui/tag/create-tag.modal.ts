@@ -4,8 +4,7 @@ import { Component, signal } from '@angular/core';
 import { LoaderComponent } from '../../shared/loader/loader.component';
 import { ShowLoader } from '../../shared/loader/show.loader.decorator';
 import { FieldError } from '../../shared/field-error/field-error';
-import { TagFormComponent } from './tag-form/tag-form.component';
-import { CreateTagPayload } from '../../api/tag/create-tag.payload';
+import { TagFormComponent, TagFormValue } from './tag-form/tag-form.component';
 import { TagService } from '../../api/tag/tag.service';
 
 @Component({
@@ -25,13 +24,21 @@ export class CreateTagModal extends ModalContentBaseComponent<Budget, boolean> {
   }
 
   @ShowLoader({ name: 'tagLoader' })
-  async onFormSubmit(payload: CreateTagPayload): Promise<void> {
+  async onFormSubmit(payload: TagFormValue): Promise<void> {
     this.errors.set([]);
 
-    const resp = await this.tagService.create(payload);
+    const resp = await this.tagService.create({
+      tagName: payload.tagName,
+      budgetCap: payload.budgetCap,
+      budgetId: payload.budgetId,
+      transactionType: payload.transactionType,
+      categoryIds: payload.categoryIds,
+    });
     if (resp.isSuccess) {
       void this.close(true);
       return;
     }
+
+    this.errors.set(resp.errors);
   }
 }

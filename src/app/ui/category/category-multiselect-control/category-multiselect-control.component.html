@@ -1,6 +1,6 @@
 <app-select-search
-  label="Category"
-  placeholder="Pick Categories"
+  [label]="label()"
+  [placeholder]="placeholder()"
   [payload]="payload()"
   [clearOnSelect]="true"
   [(searchTerm)]="searchTerm"

@@ -1,12 +1,23 @@
 import { Component, effect, input, OnInit, output } from '@angular/core';
 import { Formified, FormUtil } from '../../../shared/util/forms.util';
 import { FieldError } from '../../../shared/field-error/field-error';
-import { CreateCategoryPayload } from '../../../api/category/create-category.payload';
 import { Category } from '../../../api/category/category';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ErrorMessageComponent } from '../../../shared/field-error/error-message/error-message.component';
 import { InputComponent } from '../../../shared/form-controls/input/input.component';
-import { IonButton } from '@ionic/angular/standalone';
+import { SelectComponent } from '../../../shared/form-controls/select/select.component';
+import { CheckboxComponent } from '../../../shared/form-controls/checkbox/checkbox.component';
+import { IonButton, IonContent, IonText } from '@ionic/angular/standalone';
+import { TransactionType } from '../../../api/transaction/transaction.type';
+import { SelectOptions } from '../../../api/common/select-options';
+
+export interface CategoryFormValue {
+  budgetId: number;
+  budgetCap: number | null;
+  categoryName: string;
+  transactionType: TransactionType | null;
+  active: boolean;
+}
 
 @Component({
   selector: 'app-category-form',
@@ -15,24 +26,31 @@ import { IonButton } from '@ionic/angular/standalone';
   imports: [
     ErrorMessageComponent,
     InputComponent,
+    SelectComponent,
+    CheckboxComponent,
     ReactiveFormsModule,
     IonButton,
+    IonContent,
+    IonText,
   ],
 })
 export class CategoryFormComponent implements OnInit {
-  form: Formified<CreateCategoryPayload>;
+  form: Formified<CategoryFormValue>;
+  transactionTypeOptions = SelectOptions.scopeTransactionTypeOptions();
 
   errors = input.required<FieldError[]>();
   budgetId = input.required<number>();
   category = input<Category>();
 
-  formSubmitted = output<CreateCategoryPayload>();
+  formSubmitted = output<CategoryFormValue>();
 
   constructor() {
     this.form = new FormGroup({
       budgetId: FormUtil.requiredNumber(),
       budgetCap: FormUtil.optionalNumber(),
       categoryName: FormUtil.requiredString(),
+      transactionType: FormUtil.optionalField<TransactionType>(null),
+      active: FormUtil.requiredBool(true),
     });
 
     effect(() => {
@@ -43,7 +61,13 @@ export class CategoryFormComponent implements OnInit {
     effect(() => {
       const category = this.category();
       if (category) {
-        this.form.patchValue(category);
+        this.form.patchValue({
+          budgetId: category.budgetId,
+          budgetCap: category.budgetCap,
+          categoryName: category.categoryName,
+          transactionType: category.transactionType ?? null,
+          active: category.active ?? true,
+        });
       }
     });
   }

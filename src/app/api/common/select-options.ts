@@ -28,4 +28,12 @@ export class SelectOptions {
       ...Object.keys(TransactionType).map((type) => new SelectOptionKey(type)),
     );
   }
+
+  public static scopeTransactionTypeOptions(): SelectOption[] {
+    return [
+      new SelectOptionKvp('Both (Expense & Income)', null),
+      new SelectOptionKvp('Expense Only', TransactionType.EXPENSE),
+      new SelectOptionKvp('Income Only', TransactionType.INCOME),
+    ];
+  }
 }

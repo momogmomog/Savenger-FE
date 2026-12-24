@@ -4,6 +4,7 @@ import { SelectSearchComponent } from '../../../shared/form-controls/select-sear
 import { TagService } from '../../../api/tag/tag.service';
 import { DeepFormified } from '../../../shared/util/forms.util';
 import { Tag } from '../../../api/tag/tag';
+import { TransactionType } from '../../../api/transaction/transaction.type';
 import { Page } from '../../../shared/util/page';
 import {
   SelectSearchItem,
@@ -34,11 +35,22 @@ export class TagMultiselectControlComponent extends PaginatedMultiselectControlB
   >();
   existingTags = input<Tag[]>();
   shouldInitTags = input<boolean>();
+  activeOnly = input<boolean | null>(null);
+  transactionType = input<TransactionType | null>(null);
+  categoryId = input<number | null>(null);
+  includeCategorySpecific = input<boolean | null>(null);
 
   selectedTagsChange = output<Tag[]>();
 
   constructor(private tagService: TagService) {
     super();
+  }
+
+  protected override syncExtraQueryInputs(): void {
+    this.query.active = this.activeOnly();
+    this.query.transactionType = this.transactionType();
+    this.query.categoryId = this.categoryId();
+    this.query.includeCategorySpecific = this.includeCategorySpecific();
   }
 
   protected shouldInit(): boolean | undefined {

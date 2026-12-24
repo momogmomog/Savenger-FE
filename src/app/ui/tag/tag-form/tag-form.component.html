@@ -1,26 +1,66 @@
-<form #tagForm [formGroup]="form" (ngSubmit)="onFormSubmit()">
-  <div>
-    <app-field-error
-      [errors]="errors()"
-      fieldName=""></app-field-error>
-    <div class="ion-margin-top">
-      <app-input placeholder="Name"
-                 formControlName="tagName"
-                 [errors]="errors()"></app-input>
-    </div>
-    <div class="ion-margin-top">
-      <app-input
-        type="number"
-        placeholder="Budget Cap"
-        formControlName="budgetCap"
-        [errors]="errors()"></app-input>
-    </div>
+<ion-content class="ion-padding">
+  <form #tagForm [formGroup]="form" (ngSubmit)="onFormSubmit()">
+    <div>
+      <app-field-error
+        [errors]="errors()"
+        fieldName=""></app-field-error>
+      <div class="ion-margin-top">
+        <app-input placeholder="Name"
+                   formControlName="tagName"
+                   [errors]="errors()"></app-input>
+      </div>
+      <div class="ion-margin-top">
+        <app-input
+          type="number"
+          placeholder="Budget Cap"
+          formControlName="budgetCap"
+          [errors]="errors()"></app-input>
+      </div>
 
-    <div class="ion-margin-top ion-text-end">
-      <ion-button [form]="tagForm"
-                  type="submit"
-                  [disabled]="!form.valid">Save
-      </ion-button>
+      <div class="ion-margin-top">
+        <ion-text color="medium">
+          <small>Allowed Transaction Type</small>
+        </ion-text>
+        <app-select
+          formControlName="transactionType"
+          [options]="transactionTypeOptions"
+          placeholder="Transaction Type"
+          [errors]="errors()">
+        </app-select>
+      </div>
+
+      <div class="ion-margin-top">
+        <ion-text color="medium">
+          <small>Restrict to Categories (optional — leave empty for all)</small>
+        </ion-text>
+        <app-category-multiselect-control
+          [budgetId]="budgetId()"
+          [form]="form"
+          label="Categories"
+          placeholder="All categories"
+          [transactionType]="selectedTransactionType()"
+          [shouldInitCategories]="initCategories()"
+          [existingCategories]="tag()?.categories">
+        </app-category-multiselect-control>
+        <app-field-error [errors]="errors()" fieldName="categoryIds"></app-field-error>
+      </div>
+
+      @if (tag()) {
+        <div class="ion-margin-top">
+          <app-checkbox
+            label="Active (visible when creating transactions)"
+            formControlName="active">
+          </app-checkbox>
+          <app-field-error [errors]="errors()" fieldName="active"></app-field-error>
+        </div>
+      }
+
+      <div class="ion-margin-top ion-text-end">
+        <ion-button [form]="tagForm"
+                    type="submit"
+                    [disabled]="!form.valid">Save
+        </ion-button>
+      </div>
     </div>
-  </div>
-</form>
+  </form>
+</ion-content>

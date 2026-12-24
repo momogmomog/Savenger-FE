@@ -2,6 +2,7 @@ import { PageRequest, PageRequestImpl } from '../../shared/util/page-request';
 import { SortDirection, SortQuery } from '../../shared/util/sort.query';
 import { BetweenQuery } from '../../shared/util/between-query';
 import { DEFAULT_PAGE_SIZE } from '../../shared/general.constants';
+import { TransactionType } from '../transaction/transaction.type';
 
 export interface CategoryQuery {
   page: PageRequest;
@@ -9,6 +10,8 @@ export interface CategoryQuery {
   budgetId: number;
   categoryName: string | null;
   budgetCap: BetweenQuery<number> | null;
+  active: boolean | null;
+  transactionType: TransactionType | null;
 }
 
 export class CategoryQueryImpl implements CategoryQuery {
@@ -17,6 +20,8 @@ export class CategoryQueryImpl implements CategoryQuery {
   budgetId: number;
   categoryName: string | null = null;
   budgetCap: BetweenQuery<number> | null = {};
+  active: boolean | null = null;
+  transactionType: TransactionType | null = null;
   constructor(budgetId: number | null) {
     this.budgetId = budgetId!;
   }

@@ -3,6 +3,7 @@ import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { SelectSearchComponent } from '../../../shared/form-controls/select-search/select-search.component';
 import { CategoryService } from '../../../api/category/category.service';
 import { Category } from '../../../api/category/category';
+import { TransactionType } from '../../../api/transaction/transaction.type';
 import { Page } from '../../../shared/util/page';
 import {
   SelectSearchItem,
@@ -29,11 +30,20 @@ export class CategoryMultiselectControlComponent extends PaginatedMultiselectCon
   form = input.required<FormGroup>();
   existingCategories = input<Category[]>();
   shouldInitCategories = input<boolean>();
+  label = input<string>('Category');
+  placeholder = input<string>('Pick Categories');
+  activeOnly = input<boolean | null>(null);
+  transactionType = input<TransactionType | null>(null);
 
   selectedCategoriesChange = output<Category[]>();
 
   constructor(private categoryService: CategoryService) {
     super();
+  }
+
+  protected override syncExtraQueryInputs(): void {
+    this.query.active = this.activeOnly();
+    this.query.transactionType = this.transactionType();
   }
 
   protected shouldInit(): boolean | undefined {

@@ -58,3 +58,26 @@ ion-card.section-list-card ion-list {
   width: 32px;
   height: 32px;
 }
+
+.hidden-entity {
+  opacity: 0.58;
+}
+
+.entity-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.entity-meta-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 2px 6px;
+}
+
+.entity-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}

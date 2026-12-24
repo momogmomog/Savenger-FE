@@ -1,9 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClientSecuredService } from '../../shared/http/http-client-secured.service';
-import { CreateCategoryPayload } from './create-category.payload';
+import {
+  CreateCategoryPayload,
+  UpdateCategoryPayload,
+} from './create-category.payload';
 import { Observable } from 'rxjs';
 import { Category } from './category';
 import { Endpoints } from '../../shared/http/endpoints';
+import { RouteUtils } from '../../shared/routing/route-utils';
 import { Page } from '../../shared/util/page';
 import { CategoryQuery } from './category.query';
 
@@ -15,6 +19,22 @@ export class CategoryRepository {
     return this.http.post<CreateCategoryPayload, Category>(
       Endpoints.CATEGORIES,
       payload,
+    );
+  }
+
+  public update(
+    id: number,
+    payload: UpdateCategoryPayload,
+  ): Observable<Category> {
+    return this.http.put<UpdateCategoryPayload, Category>(
+      RouteUtils.setPathParams(Endpoints.CATEGORY, [id]),
+      payload,
+    );
+  }
+
+  public get(id: number): Observable<Category> {
+    return this.http.get<Category>(
+      RouteUtils.setPathParams(Endpoints.CATEGORY, [id]),
     );
   }
 

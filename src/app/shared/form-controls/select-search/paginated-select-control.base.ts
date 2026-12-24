@@ -28,9 +28,6 @@ export abstract class PaginatedSelectControlBase<
 
     effect(() => {
       this.syncQueryInputs();
-    });
-
-    effect(() => {
       const searchTerm = this.searchTerm();
       void this.reloadFilters(searchTerm);
     });

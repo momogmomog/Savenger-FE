@@ -36,7 +36,10 @@
 
     <div class="ion-margin-top">
       <app-category-select-control formControlName="categoryId"
-                                   [budgetId]="budgetId()"></app-category-select-control>
+                                   [budgetId]="budgetId()"
+                                   [activeOnly]="true"
+                                   [transactionType]="selectedType()"
+                                   (selectionChange)="onCategorySelected($event)"></app-category-select-control>
       <app-field-error [errors]="errors()" fieldName="categoryId"></app-field-error>
     </div>
 
@@ -44,9 +47,42 @@
       <app-tag-multiselect-control
         [budgetId]="budgetId()"
         [form]="form"
+        [activeOnly]="true"
+        [transactionType]="selectedType()"
+        [categoryId]="selectedCategoryId()"
+        [includeCategorySpecific]="false"
         [shouldInitTags]="initTags()"
-        [existingTags]="transaction()?.tags"></app-tag-multiselect-control>
+        [existingTags]="transaction()?.tags"
+        (selectedTagsChange)="onSelectedTagsChange($event)"></app-tag-multiselect-control>
+      <app-field-error [errors]="errors()" fieldName="tagIds"></app-field-error>
     </div>
+
+    @if (budgetCapWarnings().length > 0) {
+      <div class="budget-cap-warnings ion-margin-top">
+        @for (warning of budgetCapWarnings(); track warning.entityKind + warning.name) {
+          <div
+            class="budget-cap-warning-item"
+            [class.warning-danger]="warning.alreadyReached"
+            [class.warning-caution]="!warning.alreadyReached">
+            <ion-icon name="warning-outline"></ion-icon>
+            <div class="warning-text">
+              @if (warning.alreadyReached) {
+                <strong>{{ warning.entityKind }} "{{ warning.name }}"</strong>
+                has already reached its lifecycle limit ({{ warning.spent | currency }} / {{ warning.cap | currency }}).
+                @if (enteredAmount() > 0) {
+                  <span>With this transaction: {{ warning.projected | currency }}.</span>
+                }
+              } @else {
+                This transaction will
+                {{ warning.projected > warning.cap ? 'exceed' : 'reach' }}
+                <strong>{{ warning.entityKind.toLowerCase() }} "{{ warning.name }}"</strong>
+                lifecycle limit ({{ warning.projected | currency }} / {{ warning.cap | currency }}).
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
 
     <div class="ion-margin-top ion-text-end">
       <ion-button [form]="transactionForm"

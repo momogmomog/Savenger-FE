@@ -90,6 +90,8 @@ export class RecurringTransactionFormComponent implements OnInit {
 
   initTags = signal<boolean>(false);
   selectedRecurrenceText = signal<string | null>(null);
+  selectedType = signal<TransactionType | null>(TransactionType.EXPENSE);
+  selectedCategoryId = signal<number | null>(null);
 
   static createFormGroup(): DeepFormified<RecurringTransactionPayload> {
     return new FormGroup({
@@ -150,6 +152,21 @@ export class RecurringTransactionFormComponent implements OnInit {
         this.selectedRecurrenceText.set(
           rule ? RRuleUtils.toHumanReadableText(rule) : null,
         );
+      });
+
+    this.selectedType.set(this.form.controls.type.value ?? null);
+    this.selectedCategoryId.set(this.form.controls.categoryId.value ?? null);
+
+    this.form.controls.type.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((type) => {
+        this.selectedType.set(type ?? null);
+      });
+
+    this.form.controls.categoryId.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((catId) => {
+        this.selectedCategoryId.set(catId ?? null);
       });
 
     this.initTags.set(true);

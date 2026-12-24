@@ -11,6 +11,7 @@ import {
   CategoryQueryImpl,
 } from '../../../api/category/category.query';
 import { Category } from '../../../api/category/category';
+import { TransactionType } from '../../../api/transaction/transaction.type';
 import { Page } from '../../../shared/util/page';
 import { addIcons } from 'ionicons';
 import { closeCircle } from 'ionicons/icons';
@@ -37,6 +38,8 @@ export class CategorySelectControlComponent extends PaginatedSelectControlBase<
 
   label = input<string>('Category');
   budgetId = input.required<number>();
+  activeOnly = input<boolean | null>(null);
+  transactionType = input<TransactionType | null>(null);
 
   constructor(private categoryService: CategoryService) {
     super();
@@ -45,6 +48,8 @@ export class CategorySelectControlComponent extends PaginatedSelectControlBase<
 
   protected syncQueryInputs(): void {
     this.query.budgetId = this.budgetId();
+    this.query.active = this.activeOnly();
+    this.query.transactionType = this.transactionType();
   }
 
   protected applySearchQuery(query: string | null): void {
