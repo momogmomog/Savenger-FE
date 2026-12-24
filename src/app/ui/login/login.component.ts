@@ -13,7 +13,13 @@ import { FieldError } from '../../shared/field-error/field-error';
 import { RouteNavigator } from '../../shared/routing/route-navigator.service';
 import { AppRoutingPath } from '../../app-routing.path';
 import { ErrorMessageComponent } from '../../shared/field-error/error-message/error-message.component';
-import { IonButton, IonCol, IonGrid, IonRow } from '@ionic/angular/standalone';
+import {
+  IonButton,
+  IonCol,
+  IonGrid,
+  IonRow,
+  IonText,
+} from '@ionic/angular/standalone';
 import { LoaderComponent } from '../../shared/loader/loader.component';
 
 interface LoginForm {
@@ -32,6 +38,7 @@ interface LoginForm {
     IonRow,
     IonCol,
     IonButton,
+    IonText,
     LoaderComponent,
   ],
   templateUrl: './login.component.html',
@@ -70,6 +77,10 @@ export class LoginComponent implements OnInit {
     if (res.isSuccess) {
       this.nav.navigate(AppRoutingPath.HOME);
     }
+  }
+
+  protected goToRegister(): void {
+    this.nav.navigate(AppRoutingPath.REGISTER);
   }
 }
 

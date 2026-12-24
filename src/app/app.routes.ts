@@ -122,6 +122,11 @@ export const routes: Routes = [
       import('./ui/login/login.component').then((m) => m.LOGIN_ROUTES),
   },
   {
+    path: AppRoutingPath.REGISTER.path,
+    loadChildren: () =>
+      import('./ui/register/register.component').then((m) => m.REGISTER_ROUTES),
+  },
+  {
     path: '**',
     title: 'Page Not Found',
     loadChildren: () =>

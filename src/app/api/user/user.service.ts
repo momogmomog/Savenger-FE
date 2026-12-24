@@ -7,6 +7,10 @@ import {
   WrappedResponse,
 } from '../../shared/util/field-error-wrapper';
 import { ObjectUtils } from '../../shared/util/object-utils';
+import {
+  UpdatePasswordPayload,
+  UpdateUserPayload,
+} from './dto/update-user.payload';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
@@ -22,6 +26,28 @@ export class UserService {
     this.userRepository
       .getUser()
       .subscribe((value) => this.currentUser.next(value));
+  }
+
+  public async updateUser(
+    payload: UpdateUserPayload,
+  ): Promise<WrappedResponse<User>> {
+    const resp = await new FieldErrorWrapper(() =>
+      this.userRepository.updateUser(payload),
+    ).execute();
+
+    if (resp.isSuccess) {
+      this.currentUser.next(resp.response);
+    }
+
+    return resp;
+  }
+
+  public async updatePassword(
+    payload: UpdatePasswordPayload,
+  ): Promise<WrappedResponse<void>> {
+    return await new FieldErrorWrapper(() =>
+      this.userRepository.updatePassword(payload),
+    ).execute();
   }
 
   public async fetchOtherUser(

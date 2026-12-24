@@ -1,18 +1,149 @@
-<ion-header [translucent]="true">
+<ion-header [translucent]="true" class="ion-no-border">
   <ion-toolbar>
-    <ion-title>
-      Tab 5 ({{ currentUser?.username }} titl)
-    </ion-title>
+    <ion-title>Profile</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Tab 3 {{ currentUser?.username }}</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  @if (currentUser(); as user) {
+    <!-- Profile Hero Card -->
+    <ion-card class="profile-hero-card">
+      <ion-card-content>
+        <div class="profile-hero-row">
+          <ion-avatar class="profile-avatar">
+            <img
+              [src]="TransactionUtils.getUserAvatarUrl(user.username)"
+              alt="User avatar" />
+          </ion-avatar>
+          <div class="profile-hero-info">
+            <h2>{{ user.username }}</h2>
+            <p class="profile-meta">
+              <ion-icon name="calendar-outline"></ion-icon>
+              Member since {{ user.dateRegistered | date: 'mediumDate' }} • #{{ user.id }}
+            </p>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
 
-  <p>Le Tab 3</p>
-  <ion-button (click)="logout()">Logout</ion-button>
+    <!-- Account Details Card -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>Account</ion-card-subtitle>
+        <ion-card-title class="card-title-with-icon">
+          <ion-icon name="person-outline" color="primary"></ion-icon>
+          Profile Details
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <app-loader loaderName="profile-loader"></app-loader>
+        <form [formGroup]="profileForm" (ngSubmit)="onUpdateProfile()">
+          <app-field-error [errors]="profileErrors()" fieldName=""></app-field-error>
+          <app-input
+            placeholder="Username"
+            formControlName="username"
+            [errors]="profileErrors()">
+          </app-input>
+
+          <div class="ion-margin-top ion-text-end">
+            <ion-button
+              type="submit"
+              shape="round"
+              [disabled]="!profileForm.valid || profileForm.controls.username.value.trim() === user.username">
+              Save Changes
+            </ion-button>
+          </div>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Change Password Card -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>Security</ion-card-subtitle>
+        <ion-card-title class="card-title-with-icon">
+          <ion-icon name="key-outline" color="primary"></ion-icon>
+          Change Password
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <app-loader loaderName="password-loader"></app-loader>
+        <form [formGroup]="passwordForm" (ngSubmit)="onUpdatePassword()">
+          <app-field-error [errors]="passwordErrors()" fieldName=""></app-field-error>
+
+          <app-input
+            type="password"
+            placeholder="Current Password"
+            formControlName="currentPassword"
+            [errors]="passwordErrors()">
+          </app-input>
+
+          <div class="ion-margin-top">
+            <app-input
+              type="password"
+              placeholder="New Password"
+              formControlName="newPassword"
+              [errors]="passwordErrors()">
+            </app-input>
+          </div>
+
+          <div class="ion-margin-top">
+            <app-input
+              type="password"
+              placeholder="Confirm New Password"
+              formControlName="confirmPassword"
+              [errors]="passwordErrors()">
+            </app-input>
+          </div>
+
+          <div class="ion-margin-top ion-text-end">
+            <ion-button
+              type="submit"
+              shape="round"
+              [disabled]="!passwordForm.valid">
+              Update Password
+            </ion-button>
+          </div>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Sessions Card -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>Sessions</ion-card-subtitle>
+        <ion-card-title class="card-title-with-icon">
+          <ion-icon name="shield-checkmark-outline" color="medium"></ion-icon>
+          Sign Out
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-text color="medium">
+          <p class="session-hint">
+            End your current session or revoke access across all devices.
+          </p>
+        </ion-text>
+        <div class="session-actions">
+          <ion-button
+            expand="block"
+            fill="outline"
+            color="medium"
+            shape="round"
+            (click)="logout()">
+            <ion-icon slot="start" name="log-out-outline"></ion-icon>
+            Log Out
+          </ion-button>
+          <ion-button
+            expand="block"
+            fill="outline"
+            color="danger"
+            shape="round"
+            (click)="logoutAll()">
+            <ion-icon slot="start" name="log-out-outline"></ion-icon>
+            Log Out All Devices
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  }
 </ion-content>

@@ -1,6 +1,10 @@
 export class Endpoints {
   public static readonly LOGIN = '/login';
+  public static readonly REGISTER = '/register';
+  public static readonly LOGOUT = '/logout';
+  public static readonly LOGOUT_ALL = '/logout-all';
   public static readonly USER_DETAILS = '/user-details';
+  public static readonly USER_PASSWORD = '/user-details/password';
   public static readonly OTHER_USER_DETAILS = '/user-details/:username';
   public static readonly BUDGETS = '/budgets';
   public static readonly BUDGET_STATISTICS = '/budgets/:id/statistics';
