@@ -110,7 +110,7 @@ export class UiSwiperComponent<T> implements AfterViewInit {
 
     effect(() => {
       // Suppress as this is actually required to trigger the effect on item change
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
       const _items = this.items();
 
       const desiredIndex = untracked(this.activeIndex);

@@ -47,7 +47,7 @@ export class ObjectUtils {
   }
 
   static allNil(values: any[]): boolean {
-    for (let value of values) {
+    for (const value of values) {
       if (!ObjectUtils.isNil(value)) {
         return false;
       }

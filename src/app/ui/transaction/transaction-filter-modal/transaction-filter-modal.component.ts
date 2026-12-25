@@ -124,11 +124,13 @@ export class TransactionFilterModalComponent
       tagIds: raw.tagIds,
       userIds: raw.userIds,
       amount:
-        raw.amountMin != null || raw.amountMax != null
+        (raw.amountMin !== null && raw.amountMin !== undefined) ||
+        (raw.amountMax !== null && raw.amountMax !== undefined)
           ? { min: raw.amountMin, max: raw.amountMax }
           : null,
       dateCreated:
-        raw.dateMin != null || raw.dateMax != null
+        (raw.dateMin !== null && raw.dateMin !== undefined) ||
+        (raw.dateMax !== null && raw.dateMax !== undefined)
           ? {
               min: raw.dateMin?.toISOString(),
               max: raw.dateMax?.toISOString(),

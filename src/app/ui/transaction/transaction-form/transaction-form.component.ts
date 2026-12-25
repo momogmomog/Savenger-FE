@@ -226,7 +226,7 @@ export class TransactionFormComponent
       (newCategoryId) => {
         const resolvedCatId = newCategoryId ?? null;
         this.selectedCategoryId.set(resolvedCatId);
-        if (resolvedCatId == null) {
+        if (resolvedCatId === null) {
           this.selectedCategory.set(null);
         }
         this.pruneIncompatibleSelectedTags(this.selectedType(), resolvedCatId);
@@ -263,12 +263,14 @@ export class TransactionFormComponent
       selected
         .filter((tag) => {
           const typeMismatch =
-            tag.transactionType != null &&
-            type != null &&
+            tag.transactionType !== null &&
+            tag.transactionType !== undefined &&
+            type !== null &&
+            type !== undefined &&
             tag.transactionType !== type;
           const catMismatch =
             (tag.categories?.length ?? 0) > 0 &&
-            (categoryId == null ||
+            (categoryId === null ||
               !tag.categories!.some((c) => c.id === categoryId));
           return typeMismatch || catMismatch;
         })
@@ -314,7 +316,7 @@ export class TransactionFormComponent
       this.tagExpensesMap.set(tagMap);
     }
 
-    if (initialCategoryId != null && !this.selectedCategory()) {
+    if (initialCategoryId !== null && !this.selectedCategory()) {
       const cat = await this.categoryService.get(initialCategoryId);
       if (cat.isSuccess && cat.response) {
         this.selectedCategory.set(cat.response);

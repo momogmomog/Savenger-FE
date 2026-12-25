@@ -160,7 +160,12 @@ export class AnalyticsBreakdownComponent {
       const q = this.query();
       this.reloadTrigger();
 
-      if (q && q.budgetId != null && q.budgetId >= 0) {
+      if (
+        q &&
+        q.budgetId !== null &&
+        q.budgetId !== undefined &&
+        q.budgetId >= 0
+      ) {
         void this.fetchAnalytics(q);
       }
     });
@@ -190,7 +195,12 @@ export class AnalyticsBreakdownComponent {
   public async fetchAnalytics(
     q: TransactionQuery | null = this.query(),
   ): Promise<void> {
-    if (!q || q.budgetId == null || q.budgetId < 0) {
+    if (
+      !q ||
+      q.budgetId === null ||
+      q.budgetId === undefined ||
+      q.budgetId < 0
+    ) {
       return;
     }
 

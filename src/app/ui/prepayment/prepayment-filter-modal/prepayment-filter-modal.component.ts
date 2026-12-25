@@ -119,21 +119,24 @@ export class PrepaymentFilterModalComponent
         completed: raw.completed,
         name: raw.name?.trim() ? raw.name.trim() : null,
         amount:
-          raw.amountMin != null || raw.amountMax != null
+          (raw.amountMin !== null && raw.amountMin !== undefined) ||
+          (raw.amountMax !== null && raw.amountMax !== undefined)
             ? {
                 min: raw.amountMin ?? undefined,
                 max: raw.amountMax ?? undefined,
               }
             : null,
         remainingAmount:
-          raw.remainingMin != null || raw.remainingMax != null
+          (raw.remainingMin !== null && raw.remainingMin !== undefined) ||
+          (raw.remainingMax !== null && raw.remainingMax !== undefined)
             ? {
                 min: raw.remainingMin ?? undefined,
                 max: raw.remainingMax ?? undefined,
               }
             : null,
         paidUntil:
-          raw.paidUntilMin != null || raw.paidUntilMax != null
+          (raw.paidUntilMin !== null && raw.paidUntilMin !== undefined) ||
+          (raw.paidUntilMax !== null && raw.paidUntilMax !== undefined)
             ? {
                 min: raw.paidUntilMin ?? undefined,
                 max: raw.paidUntilMax ?? undefined,
