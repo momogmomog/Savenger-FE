@@ -9,7 +9,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "eslint --debug --fix"
+    "lint": "eslint --cache",
+    "fix": "eslint --fix"
   },
   "private": true,
   "dependencies": {
